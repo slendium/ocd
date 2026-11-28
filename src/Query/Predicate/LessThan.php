@@ -7,24 +7,26 @@ use Override;
 
 use Slendium\Ocd\Query\Predicate;
 use Slendium\Ocd\Query\PredicateVisitor;
+use Slendium\Ocd\Query\SymmetricalBinaryOperator;
 use Slendium\Ocd\Query\ValuePath;
 
 /**
  * Evaluates to `true` if the left-hand-side is less than the right-hand-side.
  *
  * @since 1.0
+ * @implements SymmetricalBinaryOperator<ValuePath|DateTimeInterface|float|int>
  * @author C. Fahner
  * @copyright Slendium 2026
  */
-final readonly class LessThan implements Predicate {
+final readonly class LessThan implements Predicate, SymmetricalBinaryOperator {
 
 	/** @since 1.0 */
 	public function __construct(
 
-		/** @since 1.0 */
+		#[Override]
 		public ValuePath|DateTimeInterface|float|int $lhs,
 
-		/** @since 1.0 */
+		#[Override]
 		public ValuePath|DateTimeInterface|float|int $rhs,
 
 	) { }

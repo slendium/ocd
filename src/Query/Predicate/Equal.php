@@ -8,24 +8,26 @@ use Override;
 
 use Slendium\Ocd\Query\Predicate;
 use Slendium\Ocd\Query\PredicateVisitor;
+use Slendium\Ocd\Query\SymmetricalBinaryOperator;
 use Slendium\Ocd\Query\ValuePath;
 
 /**
  * Evaluates to `true` if both sides are equal to each other, both in type and value.
  *
  * @since 1.0
+ * @implements SymmetricalBinaryOperator<ValuePath|DateTimeInterface|BackedEnum|string|float|int|bool|null>
  * @author C. Fahner
  * @copyright Slendium 2026
  */
-final readonly class Equal implements Predicate {
+final readonly class Equal implements Predicate, SymmetricalBinaryOperator {
 
 	/** @since 1.0 */
 	public function __construct(
 
-		/** @since 1.0 */
+		#[Override]
 		public ValuePath|DateTimeInterface|BackedEnum|string|float|int|bool|null $lhs,
 
-		/** @since 1.0 */
+		#[Override]
 		public ValuePath|DateTimeInterface|BackedEnum|string|float|int|bool|null $rhs,
 
 	) { }

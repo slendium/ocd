@@ -61,6 +61,7 @@ final class Fields {
 			: $reflector->getConstructor();
 	}
 
+	/** @codeCoverageIgnore */
 	private function __construct() { }
 
 }

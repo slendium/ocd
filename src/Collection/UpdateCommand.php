@@ -29,6 +29,7 @@ final class UpdateCommand {
 
 	use CommonUpdateAndDeleteCommandUtils;
 
+	/** @codeCoverageIgnore */
 	private function __construct() { }
 
 }

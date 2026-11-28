@@ -12,6 +12,7 @@ use Slendium\Ocd\Common\Command;
  * ```php
  * $collection->startDelete($filter)
  * 	|> DeleteCommand::enforceLimit(?, 1)
+ * 	|> DeleteCommand::enforceOrder(?, SortOrder::fieldDesc('createdAt'))
  * 	|> DeleteCommand::fireAndForget(?);
  * ```
  *
@@ -25,6 +26,7 @@ final class DeleteCommand {
 
 	use CommonUpdateAndDeleteCommandUtils;
 
+	/** @codeCoverageIgnore */
 	private function __construct() { }
 
 }

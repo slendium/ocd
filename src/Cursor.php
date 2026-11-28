@@ -2,9 +2,14 @@
 
 namespace Slendium\Ocd;
 
+use SortDirection;
+
 use Slendium\Ocd\Cursor\Filterable;
 use Slendium\Ocd\Cursor\Scrollable;
+use Slendium\Ocd\Cursor\Sortable;
+use Slendium\Ocd\Query\Ordering;
 use Slendium\Ocd\Query\Predicate;
+use Slendium\Ocd\Query\ValuePath;
 
 /**
  * Contains methods for manipulating cursors.
@@ -64,6 +69,21 @@ final class Cursor {
 		return $source;
 	}
 
+	/**
+	 * Applies a sort order to the cursor.
+	 * @since 1.0
+	 * @see \Slendium\Ocd\Query\SortOrder
+	 * @template T of Sortable
+	 * @param T $source
+	 * @param list<Ordering> $order
+	 * @return T
+	 */
+	public static function sort(Sortable $source, array $order): Sortable {
+		$source->order = $order;
+		return $source;
+	}
+
+	/** @codeCoverageIgnore */
 	private function __construct() { }
 
 }

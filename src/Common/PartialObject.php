@@ -44,6 +44,7 @@ final readonly class PartialObject {
 		return new ReflectionClass($object)->isUninitializedLazyObject($object);
 	}
 
+	/** @codeCoverageIgnore */
 	private function __construct() { }
 
 }

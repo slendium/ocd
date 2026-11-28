@@ -3,8 +3,10 @@
 namespace Slendium\OcdTests\Unit\Schema;
 
 use DateTimeInterface;
+use ReflectionMethod;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 use Slendium\Ocd\Common\Blob;
@@ -32,8 +34,8 @@ final class TypeInfoTest extends TestCase {
 	}
 
 	/** @param class-string<Type> $typeClass */
-	#[DataProvider('getSerializeTypeValidCases')]
-	public function test_getSerializeType_shouldReturnExpectedResult(string $typeClass, string $expectedResult): void {
+	#[Test, DataProvider('getSerializeTypeValidCases')]
+	public function getSerializeType_shouldReturnExpectedResult(string $typeClass, string $expectedResult): void {
 		// Act
 		$result = TypeInfo::getSerializeType($typeClass);
 
@@ -50,13 +52,22 @@ final class TypeInfoTest extends TestCase {
 	}
 
 	/** @param class-string<Type> $typeClass */
-	#[DataProvider('getSerializeTypeInvalidCases')]
-	public function test_getSerializeType_shouldThrow_whenGivenInvalidClass(string $typeClass): void {
+	#[Test, DataProvider('getSerializeTypeInvalidCases')]
+	public function getSerializeType_shouldThrow_whenGivenInvalidClass(string $typeClass): void {
 		// Assert
 		$this->expectException(TypeException::class);
 
 		// Act
 		$_ = TypeInfo::getSerializeType($typeClass);
+	}
+
+	#[Test]
+	public function getSerializeType_shouldBeAbleToAssumeThatTypeSerializeDoesNotAllowNullReturns(): void {
+		$reflector = new ReflectionMethod(Type::class, 'serialize');
+
+		$result = $reflector->getReturnType()?->allowsNull();
+
+		$this->assertFalse($result);
 	}
 
 }

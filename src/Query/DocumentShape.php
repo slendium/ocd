@@ -412,6 +412,7 @@ final class DocumentShape {
 		return new Predicate\And_($inputs);
 	}
 
+	/** @codeCoverageIgnore */
 	private function __construct() { }
 
 }

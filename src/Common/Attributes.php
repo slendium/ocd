@@ -33,6 +33,7 @@ final class Attributes {
 			: null;
 	}
 
+	/** @codeCoverageIgnore */
 	private function __construct() { }
 
 }

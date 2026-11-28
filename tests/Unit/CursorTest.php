@@ -2,54 +2,107 @@
 
 namespace Slendium\OcdTests\Unit;
 
+use Error;
+use SortDirection;
+
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\MockObject\Runtime\PropertyHook;
 use PHPUnit\Framework\TestCase;
 
 use Slendium\Ocd\Cursor;
 use Slendium\Ocd\Query\DocumentShape as Q;
+use Slendium\Ocd\Query\Ordering;
+use Slendium\Ocd\Query\ValuePath;
 
 /**
  * @internal
  * @author C. Fahner
  * @copyright Slendium 2026
  */
+#[CoversClass(Cursor::class)]
 final class CursorTest extends TestCase {
 
-	public function test_filter_shouldApplyPredicate(): void {
-		$expectedResult = Q::createForId('22');
-		$filterable = new CursorTest\FakeFilterable;
+	#[Test]
+	public function filter_shouldApplyPredicate(): void {
+		// Arrange
+		$filter = Q::createForId('22');
+		$mock = $this->createMock(Cursor\Filterable::class);
 
-		$result = Cursor::filter($filterable, $expectedResult)->filter;
+		// Assert
+		$mock->expects($this->once())
+			->method(PropertyHook::set('filter'))
+			->with($filter);
 
-		$this->assertSame($expectedResult, $result);
+		// Act
+		Cursor::filter($mock, $filter);
 	}
 
-	public function test_skip_shouldApplySkip(): void {
-		$expectedResult = 20;
-		$scrollable = new CursorTest\FakeScrollable;
+	#[Test]
+	public function skip_shouldApplySkip(): void {
+		// Arrange
+		$skip = 20;
+		$mock = $this->createMock(Cursor\Scrollable::class);
 
-		$result = Cursor::skip($scrollable, $expectedResult)->skip;
+		// Assert
+		$mock->expects($this->once())
+			->method(PropertyHook::set('skip'))
+			->with($skip);
 
-		$this->assertSame($expectedResult, $result);
+		// Act
+		Cursor::skip($mock, $skip);
 	}
 
-	public function test_limit_shouldApplyLimit(): void {
-		$expectedResult = 50;
-		$scrollable = new CursorTest\FakeScrollable;
+	#[Test]
+	public function limit_shouldApplyLimit(): void {
+		// Arrange
+		$limit = 50;
+		$mock = $this->createMock(Cursor\Scrollable::class);
 
-		$result = Cursor::limit($scrollable, $expectedResult)->limit;
+		// Assert
+		$mock->expects($this->once())
+			->method(PropertyHook::set('limit'))
+			->with($limit);
 
-		$this->assertSame($expectedResult, $result);
+		// Act
+		Cursor::limit($mock, $limit);
 	}
 
-	public function test_scroll_shouldApplyBothSkipAndLimit(): void {
+	#[Test]
+	public function scroll_shouldApplyBothSkipAndLimit(): void {
+		// Arrange
 		$skip = 150;
 		$limit = 50;
-		$scrollable = new CursorTest\FakeScrollable;
+		$mock = $this->createMock(Cursor\Scrollable::class);
 
-		Cursor::scroll($scrollable, $skip, $limit);
+		// Assert
+		$mock->expects($this->once())
+			->method(PropertyHook::set('skip'))
+			->with($skip);
+		$mock->expects($this->once())
+			->method(PropertyHook::set('limit'))
+			->with($limit);
 
-		$this->assertSame($skip, $scrollable->skip);
-		$this->assertSame($limit, $scrollable->limit);
+		// Act
+		Cursor::scroll($mock, $skip, $limit);
+	}
+
+	#[Test]
+	public function sort_shouldApplySort(): void {
+		// Arrange
+		$order = [
+			new Ordering(new ValuePath([ 'field1' ]), SortDirection::Ascending),
+			new Ordering(new ValuePath([ 'field2' ]), SortDirection::Descending)
+		];
+		$mock = $this->createMock(Cursor\Sortable::class);
+
+		// Assert
+		$mock->expects($this->once())
+			->method(PropertyHook::set('order'))
+			->with($order);
+
+		// Act
+		Cursor::sort($mock, $order);
 	}
 
 }

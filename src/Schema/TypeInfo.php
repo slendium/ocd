@@ -23,6 +23,7 @@ final readonly class TypeInfo {
 	 */
 	public static function getSerializeType(string $typeClass): string {
 		$reflectedType = new ReflectionMethod($typeClass, 'serialize')->getReturnType();
+		/** @var \ReflectionType $reflectedType */
 
 		if ($reflectedType instanceof ReflectionNamedType) {
 			return self::getSerializedTypeFromNamedType($reflectedType, $typeClass);
@@ -59,9 +60,7 @@ final readonly class TypeInfo {
 
 	/** @return class-string|'array'|'string'|'float'|'int'|'bool' */
 	private static function getSerializedTypeFromNamedType(ReflectionNamedType $type, string $typeClass): string {
-		if ($type->allowsNull()) {
-			throw TypeException::forNullableSerialization($typeClass);
-		}
+		// no need to check $type->allowsNull() since the interface does not allow null returns
 
 		return !$type->isBuiltin() || self::isSerializableBuiltin($type->getName()) // @phpstan-ignore return.type
 			? $type->getName()
@@ -76,6 +75,7 @@ final readonly class TypeInfo {
 		};
 	}
 
+	/** @codeCoverageIgnore */
 	private function __construct() { }
 
 }

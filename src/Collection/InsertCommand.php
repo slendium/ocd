@@ -22,6 +22,7 @@ final class InsertCommand {
 
 	use CommonWriteCommandUtils;
 
+	/** @codeCoverageIgnore */
 	private function __construct() { }
 
 }

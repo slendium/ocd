@@ -87,6 +87,7 @@ final class Types {
 		return $type->getName();
 	}
 
+	/** @codeCoverageIgnore */
 	private function __construct() { }
 
 }

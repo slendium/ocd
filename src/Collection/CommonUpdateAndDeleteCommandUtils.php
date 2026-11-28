@@ -4,6 +4,8 @@ namespace Slendium\Ocd\Collection;
 
 use InvalidArgumentException;
 
+use Slendium\Ocd\Query\Ordering;
+
 /**
  * Common functions for update and delete commands.
  *
@@ -21,7 +23,7 @@ trait CommonUpdateAndDeleteCommandUtils {
 	 * @template T of WriteCommand
 	 * @param T $command
 	 * @param int<1,max> $limit
-	 * @return T
+	 * @return T&LimitableCommand
 	 */
 	public static function enforceLimit(WriteCommand $command, int $limit): WriteCommand {
 		if (!($command instanceof LimitableCommand)) {
@@ -50,6 +52,25 @@ trait CommonUpdateAndDeleteCommandUtils {
 		return $command;
 	}
 
+	/**
+	 * Enforces a sort order to the command, throwing if the command does not support sorting.
+	 * @since 1.0
+	 * @see \Slendium\Ocd\Query\SortOrder
+	 * @template T of WriteCommand
+	 * @param T $command
+	 * @param list<Ordering> $order
+	 * @return T&SortableCommand
+	 */
+	public static function enforceOrder(WriteCommand $command, array $order): WriteCommand&SortableCommand {
+		if (!($command instanceof SortableCommand)) {
+			throw new InvalidArgumentException('Expected given command to be sortable');
+		}
+
+		$command->order = $order;
+		return $command;
+	}
+
+	/** @codeCoverageIgnore */
 	private function __construct() { }
 
 }

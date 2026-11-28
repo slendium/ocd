@@ -17,13 +17,7 @@ use Slendium\Ocd\Schema\Type;
 final class Blob implements Type, Type\ByteLimited {
 
 	/** @since 1.0 */
-	const SIZE_64KB = 65_535;
-
-	/** @since 1.0 */
-	const SIZE_16MB = 16_777_215;
-
-	/** @since 1.0 */
-	const SIZE_4GB = 4_294_967_295;
+	const DEFAULT_LIMIT = 16_777_215;
 
 	private static self $instance;
 
@@ -37,7 +31,7 @@ final class Blob implements Type, Type\ByteLimited {
 
 		/** @var int<1,max> */
 		#[Override]
-		public readonly int $byteLimit = self::SIZE_16MB,
+		public readonly int $byteLimit = self::DEFAULT_LIMIT,
 
 	) { }
 

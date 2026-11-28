@@ -2,6 +2,10 @@
 
 namespace Slendium\OcdTests\Unit\Query;
 
+use LogicException;
+
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 use Slendium\Ocd\Query\DocumentUpdate as U;
@@ -13,9 +17,11 @@ use Slendium\Ocd\Query\ValuePath;
  * @author C. Fahner
  * @copyright Slendium 2026
  */
+#[CoversClass(U::class)]
 final class DocumentUpdateTest extends TestCase {
 
-	public function test_create_shouldConvertLiteralsToSetUpdates(): void {
+	#[Test]
+	public function create_shouldConvertLiteralsToSetUpdates(): void {
 		$expectedField = 'test';
 		$expectedValue = 'literal string';
 
@@ -27,7 +33,8 @@ final class DocumentUpdateTest extends TestCase {
 		$this->assertSame($expectedValue, $result[0]->value);
 	}
 
-	public function test_create_shouldFlattenClosureResult(): void {
+	#[Test]
+	public function create_shouldFlattenClosureResult(): void {
 		$baseField = 'test';
 		$closure = static fn(ValuePath $field) => [
 			new Update\Set(new ValuePath([ ...$field->fieldPath, 'inner1' ]), 10),
@@ -44,7 +51,8 @@ final class DocumentUpdateTest extends TestCase {
 		}
 	}
 
-	public function test_create_shouldYieldValuePathsWithInnerPath_whenUsedWithInnerValueMethod(): void {
+	#[Test]
+	public function create_shouldYieldValuePathsWithInnerPath_whenUsedWithInnerValueMethod(): void {
 		$field = 'foo';
 		$innerPath = [ 'bar', 'baz' ];
 		$setValue = '801ca6e0-e872-4312-b9b1-e0e5d37d5055';
@@ -58,7 +66,17 @@ final class DocumentUpdateTest extends TestCase {
 		$this->assertSame($setValue, $result[0]->value);
 	}
 
-	public function test_set_shouldResultInExpectedUpdate(): void {
+	#[Test]
+	public function create_shouldThrow_whenProducingAnEmptyList(): void {
+		// Assert
+		$this->expectException(LogicException::class);
+
+		// Act
+		U::create([ 'foo' => fn($_) => [ ] ]);
+	}
+
+	#[Test]
+	public function set_shouldResultInExpectedUpdate(): void {
 		$expectedField = 'test';
 		$expectedValue = true;
 		$sut = U::set($expectedValue);
@@ -70,7 +88,8 @@ final class DocumentUpdateTest extends TestCase {
 		$this->assertSame($expectedValue, $result[0]->value);
 	}
 
-	public function test_unset_shouldResultInExpectedUpdate(): void {
+	#[Test]
+	public function unset_shouldResultInExpectedUpdate(): void {
 		$expectedField = 'test';
 		$sut = U::unset();
 
@@ -80,7 +99,8 @@ final class DocumentUpdateTest extends TestCase {
 		$this->assertSame([ $expectedField ], $result[0]->path->fieldPath);
 	}
 
-	public function test_add_shouldResultInExpectedUpdate(): void {
+	#[Test]
+	public function add_shouldResultInExpectedUpdate(): void {
 		$expectedField = 'test';
 		$expectedAmount = -1;
 		$sut = U::add($expectedAmount);
@@ -92,7 +112,8 @@ final class DocumentUpdateTest extends TestCase {
 		$this->assertSame($expectedAmount, $result[0]->amount);
 	}
 
-	public function test_multiply_shouldResultInExpectedUpdate(): void {
+	#[Test]
+	public function multiply_shouldResultInExpectedUpdate(): void {
 		$expectedField = 'test';
 		$expectedAmount = 0.25;
 		$sut = U::multiply($expectedAmount);
@@ -104,7 +125,8 @@ final class DocumentUpdateTest extends TestCase {
 		$this->assertSame($expectedAmount, $result[0]->amount);
 	}
 
-	public function test_append_shouldResultInExpectedUpdate(): void {
+	#[Test]
+	public function append_shouldResultInExpectedUpdate(): void {
 		$expectedPath = [ 'test', 'inner' ];
 		$expectedValue = 999;
 		$sut = U::append($expectedValue);
@@ -116,7 +138,8 @@ final class DocumentUpdateTest extends TestCase {
 		$this->assertSame($expectedValue, $result[0]->value);
 	}
 
-	public function test_multiple_shouldYieldMultipleClosureResults(): void {
+	#[Test]
+	public function multiple_shouldYieldMultipleClosureResults(): void {
 		$expectedField = 'test';
 		$sut = U::multiple(U::set(10), U::add(1));
 
@@ -128,7 +151,8 @@ final class DocumentUpdateTest extends TestCase {
 		$this->assertSame(2, $result);
 	}
 
-	public function test_if_shouldYieldNoResults_whenConditionIsFalseAndNoElseBranchGiven(): void {
+	#[Test]
+	public function if_shouldYieldNoResults_whenConditionIsFalseAndNoElseBranchGiven(): void {
 		$sut = U::if(false, U::add(1));
 
 		$result = \iterator_to_array($sut(new ValuePath([ 'test' ])));
@@ -136,7 +160,8 @@ final class DocumentUpdateTest extends TestCase {
 		$this->assertEmpty($result);
 	}
 
-	public function test_if_shouldYieldElseResults_whenConditionIsFalseAndElseBranchGiven(): void {
+	#[Test]
+	public function if_shouldYieldElseResults_whenConditionIsFalseAndElseBranchGiven(): void {
 		$sut = U::if(false, then: U::add(1), else: U::add(-1));
 
 		$result = \iterator_to_array($sut(new ValuePath([ 'test' ])));
@@ -146,7 +171,8 @@ final class DocumentUpdateTest extends TestCase {
 		$this->assertSame(-1, $result[0]->amount);
 	}
 
-	public function test_if_shouldYieldResults_whenConditionIsTrue(): void {
+	#[Test]
+	public function if_shouldYieldResults_whenConditionIsTrue(): void {
 		$sut = U::if(true, U::add(1));
 
 		$result = \iterator_to_array($sut(new ValuePath([ 'test' ])));

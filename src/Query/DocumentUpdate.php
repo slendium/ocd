@@ -3,6 +3,7 @@
 namespace Slendium\Ocd\Query;
 
 use Closure;
+use LogicException;
 
 use Slendium\Ocd\Query\ValuePath;
 
@@ -41,7 +42,7 @@ final class DocumentUpdate {
 	 *
 	 * @since 1.0
 	 * @param non-empty-array<non-empty-string,mixed> $specs
-	 * @return list<Update>
+	 * @return non-empty-list<Update>
 	 */
 	public static function create(array $specs): array {
 		$out = [ ];
@@ -56,7 +57,10 @@ final class DocumentUpdate {
 				$out[] = new Update\Set(new ValuePath([ $field ]), $spec);
 			}
 		}
-		return $out;
+
+		return empty($out)
+			? throw new LogicException('Unexpected empty list of document update statements')
+			: $out;
 	}
 
 	/**
@@ -142,5 +146,8 @@ final class DocumentUpdate {
 			yield from $update(new ValuePath($base->fieldPath, $parts));
 		};
 	}
+
+	/** @codeCoverageIgnore */
+	private function __construct() { }
 
 }

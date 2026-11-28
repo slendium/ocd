@@ -13,7 +13,7 @@ interface CharacterLimited {
 
 	/**
 	 * @since 1.0
-	 * @var int<1,max>
+	 * @var int<0,max>
 	 */
 	public int $characterLimit { get; }
 

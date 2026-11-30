@@ -11,7 +11,7 @@ use Slendium\Ocd\Schema\Type;
  * @author C. Fahner
  * @copyright Slendium 2026
  */
-abstract class BaseFloat implements Type, Type\Sized, Type\DefaultSerializable {
+abstract class BaseFloat implements Type, Type\Sized, Type\DefaultSerializable, Type\SignAware {
 
 	/** @since 1.0 */
 	const int SIZE_FLOAT32 = 4;

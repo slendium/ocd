@@ -3,6 +3,7 @@
 namespace Slendium\Ocd\Schema\Types;
 
 use Attribute;
+use Override;
 
 /**
  * @since 1.0
@@ -13,6 +14,11 @@ use Attribute;
 final class Float_ extends BaseFloat {
 
 	private static self $instance;
+
+	#[Override]
+	public bool $isUnsigned {
+		get => false;
+	}
 
 	/** @internal */
 	public static function instance(): self {

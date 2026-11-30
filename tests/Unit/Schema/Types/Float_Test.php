@@ -2,6 +2,8 @@
 
 namespace Slendium\OcdTests\Unit\Schema\Types;
 
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 use Slendium\Ocd\Schema\Types\Float_;
@@ -11,14 +13,17 @@ use Slendium\Ocd\Schema\Types\Float_;
  * @author C. Fahner
  * @copyright Slendium 2026
  */
+#[CoversClass(Float_::class)]
 final class Float_Test extends TestCase {
 
-	public function test___construct_shouldNotThrow(): void {
+	#[Test]
+	public function __construct_shouldNotThrow(): void {
 		$expectedResult = 3;
 
-		$result = new Float_(bytes: $expectedResult)->bytes;
+		$result = new Float_(bytes: $expectedResult);
 
-		$this->assertSame($expectedResult, $result);
+		$this->assertSame($expectedResult, $result->bytes);
+		$this->assertFalse($result->isUnsigned);
 	}
 
 }

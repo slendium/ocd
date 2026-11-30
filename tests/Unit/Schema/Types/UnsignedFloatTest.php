@@ -2,6 +2,8 @@
 
 namespace Slendium\OcdTests\Unit\Schema\Types;
 
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 use Slendium\Ocd\Schema\Types\UnsignedFloat;
@@ -11,14 +13,17 @@ use Slendium\Ocd\Schema\Types\UnsignedFloat;
  * @author C. Fahner
  * @copyright Slendium 2026
  */
+#[CoversClass(UnsignedFloat::class)]
 final class UnsignedFloatTest extends TestCase {
 
-	public function test___construct_shouldNotThrow(): void {
+	#[Test]
+	public function __construct_shouldNotThrow(): void {
 		$expectedResult = 5;
 
-		$result = new UnsignedFloat(bytes: $expectedResult)->bytes;
+		$result = new UnsignedFloat(bytes: $expectedResult);
 
-		$this->assertSame($expectedResult, $result);
+		$this->assertSame($expectedResult, $result->bytes);
+		$this->assertTrue($result->isUnsigned);
 	}
 
 }

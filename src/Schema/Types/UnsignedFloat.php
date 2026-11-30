@@ -3,6 +3,7 @@
 namespace Slendium\Ocd\Schema\Types;
 
 use Attribute;
+use Override;
 
 use Slendium\Ocd\Schema\Type;
 
@@ -12,7 +13,12 @@ use Slendium\Ocd\Schema\Type;
  * @copyright Slendium 2026
  */
 #[Attribute(Attribute::TARGET_PARAMETER)]
-final class UnsignedFloat extends BaseFloat implements Type\Unsigned {
+final class UnsignedFloat extends BaseFloat {
+
+	#[Override]
+	public bool $isUnsigned {
+		get => true;
+	}
 
 	// TODO reject negative values
 

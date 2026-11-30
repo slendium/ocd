@@ -2,10 +2,16 @@
 
 namespace Slendium\OcdTests\Unit;
 
+use ArrayAccess;
+use ArrayObject;
+use Countable;
 use Error;
+use IteratorAggregate;
 use SortDirection;
+use Traversable;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Runtime\PropertyHook;
 use PHPUnit\Framework\TestCase;
@@ -103,6 +109,62 @@ final class CursorTest extends TestCase {
 
 		// Act
 		Cursor::sort($mock, $order);
+	}
+
+	public static function firstFetchableCases(): iterable { // @phpstan-ignore missingType.iterableValue
+		yield [ new ArrayObject([ 'id' => 1 ]) ];
+		yield [ null ];
+	}
+
+	#[Test, DataProvider('firstFetchableCases')]
+	public function first_shouldReturnValueFromFetchFirst_whenInstanceOfFirstFetchable(mixed $fetchedFirst): void {
+		$interfaces = [ Traversable::class, Cursor\Scrollable::class, Cursor\FirstFetchable::class ];
+		$stub = $this->createStubForIntersectionOfInterfaces($interfaces);
+		$stub->method('fetchFirst')
+			->willReturn($fetchedFirst);
+
+		$result = Cursor::first($stub); // @phpstan-ignore argument.type (stubobject)
+
+		$this->assertSame($fetchedFirst, $result);
+	}
+
+	#[Test]
+	public function first_shouldSetLimitTo1DuringInvocationAndRestoreOriginalAfter_whenNotFirstFetchable(): void {
+		$originalLimit = 99;
+		$limitDuringIteration = null;
+		$cursor = new CursorTest\FakeScrollableCursor(0, $originalLimit, function() use (&$limitDuringIteration) {
+			$limitDuringIteration = $this->limit;
+		});
+
+		/** @var Cursor\Scrollable&Traversable<ArrayAccess<non-empty-string,mixed>&Countable&Traversable<non-empty-string,mixed>> $cursor */
+		Cursor::first($cursor);
+
+		$this->assertSame($originalLimit, $cursor->limit);
+		$this->assertSame(1, $limitDuringIteration);
+	}
+
+	#[Test]
+	public function first_shouldReturnDocument_whenTraversableNotEmpty(): void {
+		$interfaces = [ IteratorAggregate::class, Cursor\Scrollable::class ];
+		$stub = $this->createStubForIntersectionOfInterfaces($interfaces);
+		$stub->method('getIterator')
+			->willReturn((function() { yield new ArrayObject([ 'id' => 1 ]); })());
+
+		$result = Cursor::first($stub); // @phpstan-ignore argument.type (stubobject)
+
+		$this->assertNotNull($result);
+	}
+
+	#[Test]
+	public function first_shouldReturnDocument_whenTraversableEmpty(): void {
+		$interfaces = [ IteratorAggregate::class, Cursor\Scrollable::class ];
+		$stub = $this->createStubForIntersectionOfInterfaces($interfaces);
+		$stub->method('getIterator')
+			->willReturn((function() { yield from [ ]; })());
+
+		$result = Cursor::first($stub); // @phpstan-ignore argument.type (stubobject)
+
+		$this->assertNull($result);
 	}
 
 }

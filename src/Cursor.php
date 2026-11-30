@@ -2,9 +2,13 @@
 
 namespace Slendium\Ocd;
 
+use ArrayAccess;
+use Countable;
 use SortDirection;
+use Traversable;
 
 use Slendium\Ocd\Cursor\Filterable;
+use Slendium\Ocd\Cursor\FirstFetchable;
 use Slendium\Ocd\Cursor\Scrollable;
 use Slendium\Ocd\Cursor\Sortable;
 use Slendium\Ocd\Query\Ordering;
@@ -81,6 +85,31 @@ final class Cursor {
 	public static function sort(Sortable $source, array $order): Sortable {
 		$source->order = $order;
 		return $source;
+	}
+
+	/**
+	 * Returns the first item in the cursor, using a fast path if available.
+	 * @since 1.0
+	 * @see FirstFetchable
+	 * @param Traversable<ArrayAccess<non-empty-string,mixed>&Countable&Traversable<non-empty-string,mixed>>&Scrollable $source
+	 * @return (ArrayAccess<non-empty-string,mixed>&Countable&Traversable<non-empty-string,mixed>)|null
+	 */
+	public static function first(Traversable&Scrollable $source): (ArrayAccess&Countable&Traversable)|null {
+		if ($source instanceof FirstFetchable) {
+			return $source->fetchFirst();
+		}
+
+		$oldLimit = $source->limit;
+		$source->limit = 1;
+
+		$first = null;
+		foreach ($source as $doc) {
+			$first = $doc;
+			break;
+		}
+
+		$source->limit = $oldLimit;
+		return $first;
 	}
 
 	/** @codeCoverageIgnore */

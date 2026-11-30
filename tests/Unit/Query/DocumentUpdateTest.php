@@ -89,9 +89,9 @@ final class DocumentUpdateTest extends TestCase {
 	}
 
 	#[Test]
-	public function unset_shouldResultInExpectedUpdate(): void {
+	public function reset_shouldResultInExpectedUpdate(): void {
 		$expectedField = 'test';
-		$sut = U::unset();
+		$sut = U::reset();
 
 		$result = \iterator_to_array($sut(new ValuePath([ $expectedField ])));
 

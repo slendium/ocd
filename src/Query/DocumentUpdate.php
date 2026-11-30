@@ -23,7 +23,8 @@ use Slendium\Ocd\Query\ValuePath;
  * 	'reviews' => SET::multiple(
  * 		SET::if($text !== '', SET::innerValue([ 'texts' ], SET::append([ $text ]))),
  * 		SET::innerValue([ 'sumOfScores' ], SET::add(0.8)),
- * 		SET::innerValue([ 'count' ], SET::add(1))
+ * 		SET::innerValue([ 'count' ], SET::add(1)),
+ * 		SET::innerValue([ 'untouched' ], SET::reset())
  * 	)
  * ]);
  * ```
@@ -73,10 +74,10 @@ final class DocumentUpdate {
 
 	/**
 	 * @since 1.0
-	 * @return Closure(ValuePath):iterable<Update\Unset_>
+	 * @return Closure(ValuePath):iterable<Update\Reset>
 	 */
-	public static function unset(): Closure {
-		return static fn(ValuePath $path) => yield new Update\Unset_($path);
+	public static function reset(): Closure {
+		return static fn(ValuePath $path) => yield new Update\Reset($path);
 	}
 
 	/**

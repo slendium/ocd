@@ -2,12 +2,13 @@
 
 namespace Slendium\OcdTests\Unit\Update\Stmt;
 
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 use Slendium\Ocd\Query\Update;
+use Slendium\Ocd\Query\UpdateVisitor;
 use Slendium\Ocd\Query\ValuePath;
-
-use Slendium\OcdTests\Unit\Query\MockUpdateVisitor;
 
 /**
  * BC tests. Properties, labeled parameters and constructor defaults should not change.
@@ -16,9 +17,11 @@ use Slendium\OcdTests\Unit\Query\MockUpdateVisitor;
  * @author C. Fahner
  * @copyright Slendium 2026
  */
+#[CoversClass(Update\Multiply::class)]
 final class MultiplyTest extends TestCase {
 
-	public function test___construct_shouldNotThrow(): void {
+	#[Test]
+	public function __construct_shouldNotThrow(): void {
 		$path = new ValuePath([ 'test' ]);
 		$amount = 2.5;
 
@@ -28,14 +31,19 @@ final class MultiplyTest extends TestCase {
 		$this->assertSame($amount, $result->amount);
 	}
 
-	public function test_accept_shouldCallAppropriateMethod(): void {
+	#[Test]
+	public function accept_shouldCallAppropriateMethod(): void {
+		// Arrange
 		$sut = new Update\Multiply(new ValuePath([ 'foo' ]), 2);
-		$called = false;
-		$mock = new MockUpdateVisitor([ 'visitMultiply' => function() use (&$called) { $called = true; } ]);
+		$mock = $this->createMock(UpdateVisitor::class);
 
+		// Assert
+		$mock->expects($this->once())
+			->method('visitMultiply')
+			->with($sut);
+
+		// Act
 		$sut->accept($mock);
-
-		$this->assertTrue($called);
 	}
 
 }

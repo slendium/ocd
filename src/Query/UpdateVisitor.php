@@ -38,6 +38,6 @@ interface UpdateVisitor {
 	 * @since 1.0
 	 * @return R
 	 */
-	public function visitUnset(Update\Unset_ $stmt): mixed;
+	public function visitReset(Update\Reset $stmt): mixed;
 
 }

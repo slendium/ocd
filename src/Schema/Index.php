@@ -3,6 +3,7 @@
 namespace Slendium\Ocd\Schema;
 
 use Attribute;
+use SortDirection;
 
 /**
  * A plain index without any constraints.
@@ -16,16 +17,26 @@ use Attribute;
 #[Attribute(Attribute::TARGET_CLASS | Attribute::IS_REPEATABLE)]
 final readonly class Index {
 
-	/** @since 1.0 */
-	public function __construct(
+	/**
+	 * @since 1.0
+	 * @var non-empty-list<IndexPart>
+	 */
+	public array $parts;
 
-		/**
-		 * The names of the fields that form the index.
-		 * @since 1.0
-		 * @var non-empty-list<non-empty-string>
-		 */
-		public array $fields,
-
-	) { }
+	/**
+	 * @since 1.0
+	 * @param non-empty-array<non-empty-string,?SortDirection>|non-empty-list<non-empty-string> $fields
+	 */
+	public function __construct(array $fields) {
+		$indexParts = [ ];
+		foreach ($fields as $key => $fieldOrDirection) {
+			if (\is_string($fieldOrDirection)) {
+				$indexParts[] = new IndexPart($fieldOrDirection, null);
+			} else { // instanceof ?SortDirection
+				$indexParts[] = new IndexPart($key, $fieldOrDirection);
+			}
+		}
+		$this->parts = $indexParts;
+	}
 
 }

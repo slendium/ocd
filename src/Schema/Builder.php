@@ -55,8 +55,9 @@ final class Builder {
 			$this->primaries[] = $meta->field;
 		}
 
-		if (Field\Indexed::isMarked($parameter)) {
-			$this->indexes[] = new Index([ $meta->field->name ]);
+		$indexMarker = Field\Indexed::getInstance($parameter);
+		if ($indexMarker !== null) {
+			$this->indexes[] = new Index([ $meta->field->name => $indexMarker->direction ]);
 		}
 
 		if (Field\Unique::isMarked($parameter)) {

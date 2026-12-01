@@ -3,6 +3,7 @@
 namespace Slendium\OcdTests\Unit\SchemaTest;
 
 use Override;
+use SortDirection;
 
 use Slendium\Ocd\Entity;
 use Slendium\Ocd\Schema;
@@ -12,14 +13,18 @@ use Slendium\Ocd\Schema;
  * @author C. Fahner
  * @copyright Slendium 2026
  */
-#[Schema\Index([ 'fieldB', 'fieldC' ]), Schema\Index([ 'fieldD' ])]
+#[Schema\Index([ 'fieldB', 'fieldC' ]), Schema\Index([ 'fieldD' => SortDirection::Ascending ])]
 final readonly class EntityWithIndexes implements Entity {
 
-	const EXPECTED_INDEXES = [
-		[ 'fieldA' ],
-		[ 'fieldB', 'fieldC' ],
-		[ 'fieldD' ]
-	];
+	/** @return non-empty-list<Schema\Index> */
+	public static function getExpectedIndexes(): array {
+		return [
+			new Schema\Index([ 'fieldA' ]),
+			new Schema\Index([ 'fieldB', 'fieldC' ]),
+			new Schema\Index([ 'fieldD' => SortDirection::Ascending ]),
+			new Schema\Index([ 'fieldE' => SortDirection::Descending ])
+		];
+	}
 
 	public function __construct(
 
@@ -34,6 +39,9 @@ final readonly class EntityWithIndexes implements Entity {
 		public string $fieldC,
 
 		public string $fieldD,
+
+		#[Schema\Field\Indexed(SortDirection::Descending)]
+		public string $fieldE,
 
 	) { }
 

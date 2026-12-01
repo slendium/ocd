@@ -3,6 +3,7 @@
 namespace Slendium\Ocd\Schema\Field;
 
 use Attribute;
+use SortDirection;
 
 use Slendium\Ocd\Common\MarkerAttribute;
 
@@ -17,5 +18,13 @@ use Slendium\Ocd\Common\MarkerAttribute;
 final readonly class Indexed {
 
 	use MarkerAttribute;
+
+	/** @since 1.0 */
+	public function __construct(
+
+		/** @since 1.0 */
+		public ?SortDirection $direction = null,
+
+	) { }
 
 }

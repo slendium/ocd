@@ -5,6 +5,7 @@ namespace Slendium\OcdTests\Unit;
 use Throwable;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 use Slendium\Ocd\Entity\SequentialValue;
@@ -29,8 +30,8 @@ final class SchemaTest extends TestCase {
 	}
 
 	/** @param class-string $class */
-	#[DataProvider('definitionExceptionCases')]
-	public function test_fromClass_shouldThrow_whenClassDefinesInvalidSchema(string $class): void {
+	#[Test, DataProvider('definitionExceptionCases')]
+	public function fromClass_shouldThrow_whenClassDefinesInvalidSchema(string $class): void {
 		// Arrange
 		$sut = Schema::fromClass($class);
 
@@ -41,7 +42,8 @@ final class SchemaTest extends TestCase {
 		$_ = $sut->fields; // triggers lazy instantiation
 	}
 
-	public function test_fromClass_shouldIgnoreCustomPrimaryField_whenEntityGiven(): void {
+	#[Test]
+	public function fromClass_shouldIgnoreCustomPrimaryField_whenEntityGiven(): void {
 		$sut = Schema::fromClass(SchemaTest\EntityWithPrimaryOverride::class);
 
 		$result = $sut->primaries;
@@ -50,7 +52,8 @@ final class SchemaTest extends TestCase {
 		$this->assertSame('id', $result[0]->name);
 	}
 
-	public function test_fromClass_shouldIgnoreIdField_whenIdFieldOfRegularObjectIsExcluded(): void {
+	#[Test]
+	public function fromClass_shouldIgnoreIdField_whenIdFieldOfRegularObjectIsExcluded(): void {
 		$sut = Schema::fromClass(SchemaTest\ObjectWithExcludedIdField::class);
 
 		$result = \count($sut->fields);
@@ -58,7 +61,8 @@ final class SchemaTest extends TestCase {
 		$this->assertSame(0, $result);
 	}
 
-	public function test_fromClass_shouldIncludeScalarFields_whenDeclaredInTheConstructor(): void {
+	#[Test]
+	public function fromClass_shouldIncludeScalarFields_whenDeclaredInTheConstructor(): void {
 		$sut = Schema::fromClass(SchemaTest\EntityWithScalarFields::class);
 
 		$result = $sut->fields;
@@ -71,7 +75,8 @@ final class SchemaTest extends TestCase {
 		$this->assertTrue(isset($result['bool']));
 	}
 
-	public function test_fromClass_shouldIncludeBlobField_whenDeclaredInConstructor(): void {
+	#[Test]
+	public function fromClass_shouldIncludeBlobField_whenDeclaredInConstructor(): void {
 		$sut = Schema::fromClass(SchemaTest\EntityWithBlobField::class);
 
 		$result = $sut->fields;
@@ -81,7 +86,8 @@ final class SchemaTest extends TestCase {
 		$this->assertTrue(isset($result['blob']));
 	}
 
-	public function test_fromClass_shouldNotContainExcludedFields(): void {
+	#[Test]
+	public function fromClass_shouldNotContainExcludedFields(): void {
 		$sut = Schema::fromClass(SchemaTest\EntityWithExcludedField::class);
 
 		$result = $sut->fields;
@@ -92,7 +98,8 @@ final class SchemaTest extends TestCase {
 		$this->assertFalse(isset($result['excluded']));
 	}
 
-	public function test_fromClass_shouldFindAllFields_whenCalledWithNonEntity(): void {
+	#[Test]
+	public function fromClass_shouldFindAllFields_whenCalledWithNonEntity(): void {
 		$sut = Schema::fromClass(SchemaTest\NonEntity::class);
 
 		$result = $sut->fields;
@@ -104,7 +111,8 @@ final class SchemaTest extends TestCase {
 		$this->assertTrue(isset($result['flag']));
 	}
 
-	public function test_fromClass_shouldPreferStaticConstructorMethodOverRegularConstructor(): void {
+	#[Test]
+	public function fromClass_shouldPreferStaticConstructorMethodOverRegularConstructor(): void {
 		$sut = Schema::fromClass(SchemaTest\EntityWithStaticConstructor::class);
 
 		$result = $sut->fields;
@@ -115,16 +123,18 @@ final class SchemaTest extends TestCase {
 		$this->assertFalse(isset($result['originalName']));
 	}
 
-	public function test_fromClass_shouldFindAllIndexes(): void {
+	#[Test]
+	public function fromClass_shouldFindAllIndexes(): void {
+		$expectedResult = SchemaTest\EntityWithIndexes::getExpectedIndexes();
 		$sut = Schema::fromClass(SchemaTest\EntityWithIndexes::class);
 
-		$result = \array_map(fn($idx) => $idx->fields, $sut->indexes);
+		$result = $sut->indexes;
 
-		$this->assertSame(3, \count($result));
-		$this->assertEqualsCanonicalizing(SchemaTest\EntityWithIndexes::EXPECTED_INDEXES, $result);
+		$this->assertEqualsCanonicalizing($expectedResult, $result);
 	}
 
-	public function test_fromClass_shouldAddImpliedIdPrimary_whenEntityGiven(): void {
+	#[Test]
+	public function fromClass_shouldAddImpliedIdPrimary_whenEntityGiven(): void {
 		$sut = Schema::fromClass(SchemaTest\EmptyEntity::class);
 
 		$result = $sut->primaries;
@@ -133,7 +143,8 @@ final class SchemaTest extends TestCase {
 		$this->assertSame('id', $result[0]->name);
 	}
 
-	public function test_fromClass_shouldFindAllPrimaries(): void {
+	#[Test]
+	public function fromClass_shouldFindAllPrimaries(): void {
 		$sut = Schema::fromClass(SchemaTest\ObjectWithPrimaryFields::class);
 
 		$result = \array_map(fn($pri) => $pri->name, $sut->primaries);
@@ -142,7 +153,8 @@ final class SchemaTest extends TestCase {
 		$this->assertEqualsCanonicalizing(SchemaTest\ObjectWithPrimaryFields::EXPECTED_PRIMARIES, $result);
 	}
 
-	public function test_fromClass_shouldFindAllDeclaredConstraints(): void {
+	#[Test]
+	public function fromClass_shouldFindAllDeclaredConstraints(): void {
 		$sut = Schema::fromClass(SchemaTest\EntityWithExplicitConstraints::class);
 
 		$result = $sut->constraints;
@@ -156,7 +168,8 @@ final class SchemaTest extends TestCase {
 		$this->assertSame(SchemaTest\EntityWithExplicitConstraints::EXPECTED_CONSTRAINTS, \count($result));
 	}
 
-	public function test_fields_shouldNotContainId_whenNonEntity(): void {
+	#[Test]
+	public function fields_shouldNotContainId_whenNonEntity(): void {
 		$sut = Schema::fromClass(SchemaTest\EmptyObject::class);
 
 		$result = $sut->fields;
@@ -164,7 +177,8 @@ final class SchemaTest extends TestCase {
 		$this->assertFalse(isset($result['id']));
 	}
 
-	public function test_fields_shouldContainIdField_whenGenericObjectDeclaresIdField(): void {
+	#[Test]
+	public function fields_shouldContainIdField_whenGenericObjectDeclaresIdField(): void {
 		$sut = Schema::fromClass(SchemaTest\ObjectWithIdField::class);
 
 		$result = $sut->fields;
@@ -172,7 +186,8 @@ final class SchemaTest extends TestCase {
 		$this->assertTrue(isset($result['id']));
 	}
 
-	public function test_fields_shouldReturnField_whenOffsetExists(): void {
+	#[Test]
+	public function fields_shouldReturnField_whenOffsetExists(): void {
 		$sut = Schema::fromClass(SchemaTest\EntityWithScalarFields::class);
 
 		$result = $sut->fields['string'];
@@ -180,7 +195,8 @@ final class SchemaTest extends TestCase {
 		$this->assertInstanceOf(Schema\Field::class, $result);
 	}
 
-	public function test_fields_shouldHaveIdWithSequentialValueType_whenEntityDeclaresOne(): void {
+	#[Test]
+	public function fields_shouldHaveIdWithSequentialValueType_whenEntityDeclaresOne(): void {
 		$sut = Schema::fromClass(SchemaTest\EntityWithSequentialId::class);
 
 		$result = Schema\TypeInfo::getSerializeType($sut->fields['id']->type::class);
@@ -188,7 +204,8 @@ final class SchemaTest extends TestCase {
 		$this->assertSame(SequentialValue::class, $result);
 	}
 
-	public function test_fields_shouldHaveIdWithUniqueIdentifierType_whenEntityDeclaresOne(): void {
+	#[Test]
+	public function fields_shouldHaveIdWithUniqueIdentifierType_whenEntityDeclaresOne(): void {
 		$sut = Schema::fromClass(SchemaTest\EntityWithUniqueId::class);
 
 		$result = Schema\TypeInfo::getSerializeType($sut->fields['id']->type::class);

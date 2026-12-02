@@ -33,7 +33,7 @@ final readonly class Index {
 			if (\is_string($fieldOrDirection)) {
 				$indexParts[] = new IndexPart($fieldOrDirection, null);
 			} else { // instanceof ?SortDirection
-				$indexParts[] = new IndexPart($key, $fieldOrDirection);
+				$indexParts[] = new IndexPart((string)$key, $fieldOrDirection);
 			}
 		}
 		$this->parts = $indexParts;

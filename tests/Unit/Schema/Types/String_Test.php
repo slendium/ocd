@@ -4,10 +4,12 @@ namespace Slendium\OcdTests\Unit\Schema\Types;
 
 use DateTime;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-use Slendium\Ocd\Schema\Type\SerializeException;
+use Slendium\Ocd\Schema\Type\EncodeException;
 use Slendium\Ocd\Schema\Types\String_;
 use Slendium\OcdTests\Common\MockStringable;
 
@@ -16,9 +18,11 @@ use Slendium\OcdTests\Common\MockStringable;
  * @author C. Fahner
  * @copyright Slendium 2026
  */
+#[CoversClass(String_::class)]
 final class String_Test extends TestCase {
 
-	public function test___construct_shouldNotThrow(): void {
+	#[Test]
+	public function __construct_shouldNotThrow(): void {
 		$expectedResult = 10;
 
 		$result = new String_(characterLimit: $expectedResult)->characterLimit;
@@ -26,7 +30,7 @@ final class String_Test extends TestCase {
 		$this->assertSame($expectedResult, $result);
 	}
 
-	public static function serializeCases(): iterable { // @phpstan-ignore missingType.iterableValue
+	public static function encodeCases(): iterable { // @phpstan-ignore missingType.iterableValue
 		yield [ null, '' ];
 		yield [ '', '' ];
 		yield [ '258a11b0-6db2-4315-b083-187f7ea83c5d', '258a11b0-6db2-4315-b083-187f7ea83c5d' ];
@@ -40,16 +44,16 @@ final class String_Test extends TestCase {
 		yield [ new MockStringable($stringableValue), $stringableValue ];
 	}
 
-	#[DataProvider('serializeCases')]
-	public function test_serialize_shouldProduceExpectedResult(mixed $input, mixed $expectedResult): void {
+	#[Test, DataProvider('encodeCases')]
+	public function encode_shouldProduceExpectedResult(mixed $input, mixed $expectedResult): void {
 		$sut = new String_;
 
-		$result = $sut->serialize($input);
+		$result = $sut->encode($input);
 
 		$this->assertSame($expectedResult, $result);
 	}
 
-	public static function serializeExceptionCases(): iterable { // @phpstan-ignore missingType.iterableValue
+	public static function encodeExceptionCases(): iterable { // @phpstan-ignore missingType.iterableValue
 		yield [ 'foo', 1 ];
 		yield [ 100, 1 ];
 		yield [ 9.75, 1 ];
@@ -61,16 +65,16 @@ final class String_Test extends TestCase {
 	}
 
 	/** @param int<1,max> $charLimit */
-	#[DataProvider('serializeExceptionCases')]
-	public function test_serialize_shouldReturnSerializeException(mixed $input, int $charLimit): void {
+	#[Test, DataProvider('encodeExceptionCases')]
+	public function encode_shouldReturnEncodeException(mixed $input, int $charLimit): void {
 		$sut = new String_(characterLimit: $charLimit);
 
-		$result = $sut->serialize($input);
+		$result = $sut->encode($input);
 
-		$this->assertInstanceOf(SerializeException::class, $result);
+		$this->assertInstanceOf(EncodeException::class, $result);
 	}
 
-	public static function deserializeCases(): iterable { // @phpstan-ignore missingType.iterableValue
+	public static function restoreCases(): iterable { // @phpstan-ignore missingType.iterableValue
 		yield [ null, null ];
 		yield [ true, null ];
 		yield [ false, null ];
@@ -88,43 +92,44 @@ final class String_Test extends TestCase {
 		yield [ new MockStringable($stringableValue), $stringableValue ];
 	}
 
-	#[DataProvider('deserializeCases')]
-	public function test_deserializeValue_shouldReturnExpectedResult(mixed $input, mixed $expectedResult): void {
+	#[Test, DataProvider('restoreCases')]
+	public function restoreValue_shouldReturnExpectedResult(mixed $input, mixed $expectedResult): void {
 		// Act
-		$result = String_::deserializeValue($input);
+		$result = String_::restoreValue($input);
 
 		// Assert
 		$this->assertSame($expectedResult, $result);
 	}
 
-	#[DataProvider('deserializeCases')]
-	public function test_deserialize_shouldReturnExpectedResult(mixed $input, mixed $expectedResult): void {
+	#[Test, DataProvider('restoreCases')]
+	public function restore_shouldReturnExpectedResult(mixed $input, mixed $expectedResult): void {
 		$sut = new String_;
 
-		$result = $sut->deserialize($input);
+		$result = $sut->restore($input);
 
 		$this->assertSame($expectedResult, $result);
 	}
 
-	public static function isDefaultSerializeValueCases(): iterable { // @phpstan-ignore missingType.iterableValue
+	public static function isDefaultCases(): iterable { // @phpstan-ignore missingType.iterableValue
 		yield [ null, false ];
 		yield [ '', true ];
 		yield [ 'edb6bed0-4260-459a-9e2c-19cafe07e344', false ];
 	}
 
-	#[DataProvider('isDefaultSerializeValueCases')]
-	public function test_isDefaultSerializeValue_shouldReturnExpectedResult(mixed $input, bool $expectedResult): void {
+	#[Test, DataProvider('isDefaultCases')]
+	public function isDefault_shouldReturnExpectedResult(mixed $input, bool $expectedResult): void {
 		$sut = new String_;
 
-		$result = $sut->isDefaultSerializeValue($input);
+		$result = $sut->isDefault($input);
 
 		$this->assertSame($expectedResult, $result);
 	}
 
-	public function test_getDefaultSerializeValue_shouldReturnEmptyString(): void {
+	#[Test]
+	public function getDefault_shouldReturnEmptyString(): void {
 		$sut = new String_;
 
-		$result = $sut->getDefaultSerializeValue();
+		$result = $sut->getDefault();
 
 		$this->assertSame('', $result);
 	}

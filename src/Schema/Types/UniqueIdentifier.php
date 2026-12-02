@@ -23,12 +23,12 @@ final class UniqueIdentifier implements Type {
 	private function __construct() { }
 
 	#[Override]
-	public function serialize(mixed $input): UniqueIdentifierValue {
+	public function encode(mixed $input): UniqueIdentifierValue {
 		return UniqueIdentifierValue::generate();
 	}
 
 	#[Override]
-	public function deserialize(mixed $stored): UniqueIdentifierValue {
+	public function restore(mixed $stored): UniqueIdentifierValue {
 		throw new \Exception('Not implemented');
 	}
 

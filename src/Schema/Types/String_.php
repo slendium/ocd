@@ -14,13 +14,13 @@ use Slendium\Ocd\Schema\Type;
  * @copyright Slendium 2026
  */
 #[Attribute(Attribute::TARGET_PARAMETER)]
-final class String_ implements Type, Type\CharacterLimited, Type\DefaultSerializable {
+final class String_ implements Type, Type\CharacterLimited, Type\Defaultable {
 
 	/** @since 1.0 */
 	const int DEFAULT_CHARACTER_LIMIT = 150;
 
 	/** @since 1.0 */
-	const string SERIALIZE_DEFAULT = '';
+	const string ENCODE_DEFAULT = '';
 
 	private static self $instance;
 
@@ -30,7 +30,7 @@ final class String_ implements Type, Type\CharacterLimited, Type\DefaultSerializ
 	}
 
 	/** @since 1.0 */
-	public static function deserializeValue(mixed $value): ?string {
+	public static function restoreValue(mixed $value): ?string {
 		return match(true) {
 			\is_string($value) => $value,
 			\is_float($value) || \is_int($value) => (string)$value,
@@ -49,9 +49,9 @@ final class String_ implements Type, Type\CharacterLimited, Type\DefaultSerializ
 	) { }
 
 	#[Override]
-	public function serialize(mixed $value): Type\SerializeException|string {
+	public function encode(mixed $value): Type\EncodeException|string {
 		if ($value === null) {
-			return self::SERIALIZE_DEFAULT;
+			return self::ENCODE_DEFAULT;
 		} else if (\is_string($value)) {
 			return $this->ensureLimit($value);
 		} else if (\is_float($value) || \is_int($value)) {
@@ -59,27 +59,27 @@ final class String_ implements Type, Type\CharacterLimited, Type\DefaultSerializ
 		} else if ($value instanceof Stringable) {
 			return $this->ensureLimit($value->__toString());
 		}
-		return new Type\SerializeException('Expected a value that can be stringified, received a '.\get_debug_type($value));
+		return new Type\EncodeException('Expected a value that can be stringified, received a '.\get_debug_type($value));
 	}
 
 	#[Override]
-	public function deserialize(mixed $stored): ?string {
-		return self::deserializeValue($stored);
+	public function restore(mixed $stored): ?string {
+		return self::restoreValue($stored);
 	}
 
 	#[Override]
-	public function isDefaultSerializeValue(mixed $value): bool {
-		return $value === self::SERIALIZE_DEFAULT;
+	public function isDefault(mixed $value): bool {
+		return $value === self::ENCODE_DEFAULT;
 	}
 
 	#[Override]
-	public function getDefaultSerializeValue(): string {
-		return self::SERIALIZE_DEFAULT;
+	public function getDefault(): string {
+		return self::ENCODE_DEFAULT;
 	}
 
-	private function ensureLimit(string $value): Type\SerializeException|string {
+	private function ensureLimit(string $value): Type\EncodeException|string {
 		return \mb_strlen($value) > $this->characterLimit
-			? new Type\SerializeException("Expected string not to exceed character limit ({$this->characterLimit})")
+			? new Type\EncodeException("Expected string not to exceed character limit ({$this->characterLimit})")
 			: $value;
 	}
 

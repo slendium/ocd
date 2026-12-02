@@ -13,10 +13,10 @@ use Slendium\Ocd\Schema\Type;
  * @copyright Slendium 2026
  */
 #[Attribute(Attribute::TARGET_PARAMETER)]
-final class Bool_ implements Type, Type\DefaultSerializable {
+final class Bool_ implements Type, Type\Defaultable {
 
 	/** @since 1.0 */
-	const false SERIALIZE_DEFAULT = false;
+	const false ENCODE_DEFAULT = false;
 
 	private static self $instance;
 
@@ -26,23 +26,23 @@ final class Bool_ implements Type, Type\DefaultSerializable {
 	}
 
 	#[Override]
-	public function serialize(mixed $value): bool {
+	public function encode(mixed $value): bool {
 		throw new \Exception('Not implemented');
 	}
 
 	#[Override]
-	public function deserialize(mixed $stored): bool {
+	public function restore(mixed $stored): bool {
 		throw new \Exception('Not implemented');
 	}
 
 	#[Override]
-	public function isDefaultSerializeValue(mixed $value): bool {
-		return $value === self::SERIALIZE_DEFAULT;
+	public function isDefault(mixed $value): bool {
+		return $value === self::ENCODE_DEFAULT;
 	}
 
 	#[Override]
-	public function getDefaultSerializeValue(): bool {
-		return self::SERIALIZE_DEFAULT;
+	public function getDefault(): bool {
+		return self::ENCODE_DEFAULT;
 	}
 
 }

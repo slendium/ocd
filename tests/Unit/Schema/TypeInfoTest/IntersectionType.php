@@ -16,12 +16,12 @@ use Slendium\Ocd\Schema\Type;
 class IntersectionType implements Type {
 
 	#[Override]
-	public function serialize(mixed $value): Type\SerializeException&DateTimeInterface {
+	public function encode(mixed $value): Type\EncodeException&DateTimeInterface {
 		throw new Exception('Not implemented');
 	}
 
 	#[Override]
-	public function deserialize(mixed $stored): mixed {
+	public function restore(mixed $stored): mixed {
 		throw new Exception('Not implemented');
 	}
 

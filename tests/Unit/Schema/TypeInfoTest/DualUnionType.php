@@ -15,12 +15,12 @@ use Slendium\Ocd\Schema\Type;
 class DualUnionType implements Type {
 
 	#[Override]
-	public function serialize(mixed $value): float|int {
+	public function encode(mixed $value): float|int {
 		throw new Exception('Not implemented');
 	}
 
 	#[Override]
-	public function deserialize(mixed $stored): mixed {
+	public function restore(mixed $stored): mixed {
 		throw new Exception('Not implemented');
 	}
 

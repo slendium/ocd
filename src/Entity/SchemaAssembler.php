@@ -71,11 +71,11 @@ final class SchemaAssembler implements Assembler {
 			}
 		}
 
-		$fieldValue = $meta->field->type->deserialize($docValue);
+		$fieldValue = $meta->field->type->restore($docValue);
 		return $fieldValue === null
 				&& !$meta->field->isNullable
-				&& $meta->field->type instanceof Schema\Type\DefaultSerializable
-			? $meta->field->type->deserialize($meta->field->type->getDefaultSerializeValue())
+				&& $meta->field->type instanceof Schema\Type\Defaultable
+			? $meta->field->type->restore($meta->field->type->getDefault())
 			: $fieldValue;
 	}
 
@@ -87,7 +87,7 @@ final class SchemaAssembler implements Assembler {
 		$arguments = [ ];
 		// fields can only reference a single primary key, so this should iterate only once
 		foreach ($reference->fieldMapping as $field) {
-			$arguments[$field->name] = $field->type->deserialize($docValue);
+			$arguments[$field->name] = $field->type->restore($docValue);
 		}
 
 		return PartialObject::create(new ReflectionClass($reference->targetClass), $arguments);

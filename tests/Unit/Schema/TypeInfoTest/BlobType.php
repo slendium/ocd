@@ -16,12 +16,12 @@ use Slendium\Ocd\Schema\Type;
 class BlobType implements Type {
 
 	#[Override]
-	public function serialize(mixed $value): Blob {
+	public function encode(mixed $value): Blob {
 		throw new Exception('Not implemented');
 	}
 
 	#[Override]
-	public function deserialize(mixed $stored): mixed {
+	public function restore(mixed $stored): mixed {
 		throw new Exception('Not implemented');
 	}
 

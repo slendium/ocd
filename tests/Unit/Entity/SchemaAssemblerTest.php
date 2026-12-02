@@ -5,6 +5,7 @@ namespace Slendium\OcdTests\Unit\Entity;
 use RuntimeException;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 use Slendium\Ocd\Common\PartialObject;
@@ -18,7 +19,8 @@ use Slendium\Ocd\Entity\SchemaAssembler;
  */
 final class SchemaAssemblerTest extends TestCase {
 
-	public function test_assemble_shouldRespectFromDocumentInterface(): void {
+	#[Test]
+	public function assemble_shouldRespectFromDocumentInterface(): void {
 		$sut = new SchemaAssembler;
 		$expectedName = '00351d53-0e68-44ff-adcd-b60c85b4f539';
 		$doc = new MutableDocument([ 'name' => $expectedName ]);
@@ -29,7 +31,8 @@ final class SchemaAssemblerTest extends TestCase {
 		$this->assertSame($expectedName, $result->name);
 	}
 
-	public function test_assemble_shouldDirectlyConstructEntity_whenNoMethodDeclared(): void {
+	#[Test]
+	public function assemble_shouldDirectlyConstructEntity_whenNoMethodDeclared(): void {
 		$sut = new SchemaAssembler;
 		$doc = new MutableDocument;
 
@@ -55,8 +58,8 @@ final class SchemaAssemblerTest extends TestCase {
 	 * @param array<non-empty-string,mixed> $doc
 	 * @param class-string $entity
 	 */
-	#[DataProvider('fieldValueCases')]
-	public function test_assemble_shouldSetFieldToExpectedResult(array $doc, string $entity, mixed $expectedResult): void {
+	#[Test, DataProvider('fieldValueCases')]
+	public function assemble_shouldSetFieldToExpectedResult(array $doc, string $entity, mixed $expectedResult): void {
 		$doc = new MutableDocument($doc);
 		$sut = new SchemaAssembler;
 
@@ -65,7 +68,8 @@ final class SchemaAssemblerTest extends TestCase {
 		$this->assertSame($expectedResult, $result);
 	}
 
-	public function test_assemble_shouldCreatePartialObjectInPlaceOfEntityReference(): void {
+	#[Test]
+	public function assemble_shouldCreatePartialObjectInPlaceOfEntityReference(): void {
 		// Arrange
 		$referenceId = '7a5eb8f7-8533-40cf-a5d1-c7bcbb5a81db';
 		$doc = new MutableDocument([ 'id' => '1', 'ref' => $referenceId ]);
@@ -83,7 +87,8 @@ final class SchemaAssemblerTest extends TestCase {
 		$_ = $result->ref->name;
 	}
 
-	public function test_assemble_shouldCreatePartialObjectInPlaceOfObjectReference(): void {
+	#[Test]
+	public function assemble_shouldCreatePartialObjectInPlaceOfObjectReference(): void {
 		// Arrange
 		$referenceId = '58083dda-48ff-42da-bd0a-932a9caf2d45';
 		$doc = new MutableDocument([ 'id' => '1', 'ref' => $referenceId ]);
@@ -101,7 +106,8 @@ final class SchemaAssemblerTest extends TestCase {
 		$_ = $result->ref->name;
 	}
 
-	public function test_assemble_shouldConstructReference_whenSubDocument(): void {
+	#[Test]
+	public function assemble_shouldConstructReference_whenSubDocument(): void {
 		$expectedName = 'dbce0356-64cc-48db-b949-b2becb2abd13';
 		$doc = new MutableDocument([
 			'id' => '1',

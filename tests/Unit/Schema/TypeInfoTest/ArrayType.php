@@ -16,12 +16,12 @@ class ArrayType implements Type {
 
 	/** @return array<mixed> */
 	#[Override]
-	public function serialize(mixed $value): array {
+	public function encode(mixed $value): array {
 		throw new Exception('Not implemented');
 	}
 
 	#[Override]
-	public function deserialize(mixed $stored): mixed {
+	public function restore(mixed $stored): mixed {
 		throw new Exception('Not implemented');
 	}
 

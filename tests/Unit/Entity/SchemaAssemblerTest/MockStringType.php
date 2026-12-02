@@ -15,33 +15,33 @@ use Slendium\Ocd\Schema\Type;
  * @copyright Slendium 2026
  */
 #[Attribute(Attribute::TARGET_PARAMETER)]
-final class MockStringType implements Type, Type\DefaultSerializable {
+final class MockStringType implements Type, Type\Defaultable {
 
 	public function __construct(
 
-		public string $serializeDefault = '',
+		public string $encodeDefault = '',
 
 	) { }
 
 	#[Override]
-	public function isDefaultSerializeValue(mixed $value): bool {
-		return $value === $this->serializeDefault;
+	public function isDefault(mixed $value): bool {
+		return $value === $this->encodeDefault;
 	}
 
 	#[Override]
-	public function getDefaultSerializeValue(): string {
-		return $this->serializeDefault;
+	public function getDefault(): string {
+		return $this->encodeDefault;
 	}
 
 	#[Override]
-	public function serialize(mixed $value): Type\SerializeException|string {
+	public function encode(mixed $value): Type\EncodeException|string {
 		return \is_string($value)
 			? $value
-			: new Type\SerializeException('Only accepting strings');
+			: new Type\EncodeException('Only accepting strings');
 	}
 
 	#[Override]
-	public function deserialize(mixed $stored): ?string {
+	public function restore(mixed $stored): ?string {
 		return \is_string($stored)
 			? $stored
 			: null;

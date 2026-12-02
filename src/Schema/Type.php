@@ -5,24 +5,24 @@ namespace Slendium\Ocd\Schema;
 use Slendium\Ocd\Common\Blob;
 
 /**
- * Responsible for validating and converting between input values and values to be stored in the database.
+ * Responsible for encoding input values into their equivalent database representations and vice versa.
  *
  * While input values could come directly from end users, schema types are intended to ensure that your
- * own code or third party plugins don't accidentally (or maliciously) pass invalid values directly
- * to the database.
+ * own code or third party plugins don't accidentally (or maliciously) leave the database in an invalid
+ * state.
  *
  * Database implementations extract the storage type of a field by analyzing its schema type.
- * To specify a storage type, implementations must declare a return type for the {@see ::serialize()} method.
- * The return type must be either a class, `array`, `Stringable|string`, `float`, `int`, or `bool`
- * and may be in a union with {@see Type\SerializeException}, but all other DNF types are disallowed.
+ * To specify a storage type, implementations must declare a return type for the {@see ::encode()} method.
+ * The return type must be either a class, `array`, `string`, `float`, `int`, or `bool` and may be in
+ * a union with {@see Type\EncodeException}, but all other DNF types are disallowed.
  *
  * Database implementations are free to reject any type except {@see \DateTimeInterface}, {@see \BackedEnum},
  * {@see \Slendium\Ocd\Common\Blob}, and the builtin types mentioned above.
  *
  * ## Storage optimizations
  *
- * A type may implement {@see Type\DefaultSerializable} to save space in semi-structured or schemaless contexts.
- * When a user-supplied value serializes to the default value the field may be omitted altogether.
+ * A type may implement {@see Type\Defaultable} to save space in semi-structured or schemaless contexts.
+ * When an input value encodes to the default value the field may be omitted altogether.
  *
  * The following type-specific optimization hints are also available to database implemenations:
  *
@@ -30,6 +30,11 @@ use Slendium\Ocd\Common\Blob;
  * * Implement {@see Type\ByteLimited} to limit the bytes stored by a binary blob type
  * * Implement {@see Type\Sized} to limit the bytes stored by numeric types
  * * Implement {@see Type\Unsigned} to optimize the space used by unsigned numeric values
+ *
+ * ## Custom updates
+ *
+ * Some types require custom update logic to work properly or to keep the document in a valid state.
+ * These types can implement the {@see Type\CustomUpdate} interface.
  *
  * ## Example
  *
@@ -46,22 +51,30 @@ use Slendium\Ocd\Common\Blob;
  * 	public function __construct(private int $min, private int $max) { }
  *
  * 	#[Override]
- * 	public function serialize(mixed $input): SerializeException|int {
+ * 	public function encode(mixed $value): Type\EncodeException|int {
  * 		if (!\is_numeric($input)) {
- * 			return new SerializeException('Expected value to be numeric');
+ * 			return new Type\EncodeException('Expected value to be numeric');
  * 		}
  *
  * 		if (!\is_finite($input)) {
- * 			return new SerializeException("Expected value to be finite, not `$input`");
+ * 			return new Type\EncodeException("Expected value to be finite, not `$input`");
  * 		}
  *
  * 		$input = (int)$input;
  * 		return $input >= $this->min && $input <= $this->max
  * 			? $input
- * 			: new SerializeException("Expected value to be in range `{$this->min}..{$this->max}`, `$input` given");
+ * 			: new Type\EncodeException("Expected value to be in range `{$this->min}..{$this->max}`, `$input` given");
  * 	}
  *
- * 	// ...
+ * 	#[Override]
+ * 	public function restore(mixed $stored): ?int {
+ * 		$stored = \is_numeric($stored)
+ * 			? (int)$stored
+ * 			: null;
+ * 		return \is_int($stored) && \is_finite($stored) && $stored >= $this->min && $stored <= $this->max
+ * 			? $stored
+ * 			: null;
+ * 	}
  *
  * }
  * ```
@@ -73,22 +86,22 @@ use Slendium\Ocd\Common\Blob;
 interface Type {
 
 	/**
-	 * Serializes a given value into its database-stored representation.
+	 * Encodes a value into its database representation.
 	 *
-	 * If the given value can't be serialized, a {@see Type\SerializeException} should be returned.
+	 * If the given value can't be encoded, an {@see Type\EncodeException} should be returned.
 	 *
 	 * @since 1.0
 	 * @return object|array<mixed>|string|float|int|bool
 	 */
-	public function serialize(mixed $value): object|array|string|float|int|bool;
+	public function encode(mixed $value): object|array|string|float|int|bool;
 
 	/**
-	 * Converts a database-stored representation of a value back into the PHP value.
+	 * Restores a database representation as a usable value.
 	 *
-	 * May return `null` to indicate the stored value could not be converted back.
+	 * May return `null` to indicate the value could not be restored.
 	 *
 	 * @since 1.0
 	 */
-	public function deserialize(mixed $stored): mixed;
+	public function restore(mixed $stored): mixed;
 
 }

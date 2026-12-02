@@ -28,12 +28,12 @@ final class Enumeration implements Type {
 	) { }
 
 	#[Override]
-	public function serialize(mixed $value): BackedEnum {
+	public function encode(mixed $value): BackedEnum {
 		throw new \Exception('Not implemented.');
 	}
 
 	#[Override]
-	public function deserialize(mixed $stored): string {
+	public function restore(mixed $stored): string {
 		throw new \Exception('Not implemented.');
 	}
 

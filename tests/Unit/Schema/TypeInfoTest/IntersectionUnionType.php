@@ -16,12 +16,12 @@ use Slendium\Ocd\Schema\Type;
 class IntersectionUnionType implements Type {
 
 	#[Override]
-	public function serialize(mixed $value): (Type\SerializeException&DateTimeInterface)|float {
+	public function encode(mixed $value): (Type\EncodeException&DateTimeInterface)|float {
 		throw new Exception('Not implemented');
 	}
 
 	#[Override]
-	public function deserialize(mixed $stored): mixed {
+	public function restore(mixed $stored): mixed {
 		throw new Exception('Not implemented');
 	}
 

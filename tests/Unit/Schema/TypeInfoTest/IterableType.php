@@ -16,12 +16,12 @@ class IterableType implements Type {
 
 	/** @return iterable<mixed> */
 	#[Override]
-	public function serialize(mixed $value): iterable {
+	public function encode(mixed $value): iterable {
 		throw new Exception('Not implemented');
 	}
 
 	#[Override]
-	public function deserialize(mixed $stored): mixed {
+	public function restore(mixed $stored): mixed {
 		throw new Exception('Not implemented');
 	}
 

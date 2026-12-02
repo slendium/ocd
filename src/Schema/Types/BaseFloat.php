@@ -11,7 +11,7 @@ use Slendium\Ocd\Schema\Type;
  * @author C. Fahner
  * @copyright Slendium 2026
  */
-abstract class BaseFloat implements Type, Type\Sized, Type\DefaultSerializable, Type\SignAware {
+abstract class BaseFloat implements Type, Type\Sized, Type\Defaultable, Type\SignAware {
 
 	/** @since 1.0 */
 	const int SIZE_FLOAT32 = 4;
@@ -20,7 +20,7 @@ abstract class BaseFloat implements Type, Type\Sized, Type\DefaultSerializable, 
 	const int SIZE_FLOAT64 = 8;
 
 	/** @since 1.0 */
-	const float SERIALIZE_DEFAULT = 0.0;
+	const float ENCODE_DEFAULT = 0.0;
 
 	/** @since 1.0 */
 	public function __construct(
@@ -32,23 +32,23 @@ abstract class BaseFloat implements Type, Type\Sized, Type\DefaultSerializable, 
 	) { }
 
 	#[Override]
-	public function serialize(mixed $value): float {
+	public function encode(mixed $value): float {
 		throw new \Exception('Not implemented');
 	}
 
 	#[Override]
-	public function deserialize(mixed $stored): float {
+	public function restore(mixed $stored): float {
 		throw new \Exception('Not implemented');
 	}
 
 	#[Override]
-	public function isDefaultSerializeValue(mixed $value): bool {
-		return $value === self::SERIALIZE_DEFAULT;
+	public function isDefault(mixed $value): bool {
+		return $value === self::ENCODE_DEFAULT;
 	}
 
 	#[Override]
-	public function getDefaultSerializeValue(): float {
-		return self::SERIALIZE_DEFAULT;
+	public function getDefault(): float {
+		return self::ENCODE_DEFAULT;
 	}
 
 }

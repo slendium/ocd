@@ -23,12 +23,12 @@ final class SequentialValue implements Type {
 	private function __construct() { }
 
 	#[Override]
-	public function serialize(mixed $input): SequentialValueValue {
+	public function encode(mixed $input): SequentialValueValue {
 		return SequentialValueValue::generate();
 	}
 
 	#[Override]
-	public function deserialize(mixed $stored): string {
+	public function restore(mixed $stored): string {
 		throw new \Exception('Not implemented');
 	}
 

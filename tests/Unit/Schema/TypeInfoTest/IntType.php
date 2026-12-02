@@ -15,12 +15,12 @@ use Slendium\Ocd\Schema\Type;
 class IntType implements Type {
 
 	#[Override]
-	public function serialize(mixed $value): int {
+	public function encode(mixed $value): int {
 		throw new Exception('Not implemented');
 	}
 
 	#[Override]
-	public function deserialize(mixed $stored): mixed {
+	public function restore(mixed $stored): mixed {
 		throw new Exception('Not implemented');
 	}
 

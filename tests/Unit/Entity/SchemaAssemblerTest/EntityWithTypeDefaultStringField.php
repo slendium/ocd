@@ -20,7 +20,7 @@ final readonly class EntityWithTypeDefaultStringField implements Entity {
 		#[Override]
 		public string $id,
 
-		#[MockStringType(serializeDefault: self::FIELD_TYPE_DEFAULT)]
+		#[MockStringType(encodeDefault: self::FIELD_TYPE_DEFAULT)]
 		public string $field,
 
 	) { }

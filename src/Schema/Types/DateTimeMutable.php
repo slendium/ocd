@@ -24,12 +24,12 @@ final class DateTimeMutable implements Type {
 	}
 
 	#[Override]
-	public function serialize(mixed $value): DateTime {
+	public function encode(mixed $value): DateTime {
 		throw new \Exception('Not implemented.');
 	}
 
 	#[Override]
-	public function deserialize(mixed $stored): string {
+	public function restore(mixed $stored): string {
 		throw new \Exception('Not implemented.');
 	}
 

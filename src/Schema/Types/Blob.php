@@ -36,12 +36,12 @@ final class Blob implements Type, Type\ByteLimited {
 	) { }
 
 	#[Override]
-	public function serialize(mixed $value): BlobValue {
+	public function encode(mixed $value): BlobValue {
 		throw new \Exception('Not implemented');
 	}
 
 	#[Override]
-	public function deserialize(mixed $stored): bool {
+	public function restore(mixed $stored): bool {
 		throw new \Exception('Not implemented');
 	}
 

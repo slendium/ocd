@@ -25,14 +25,28 @@ final class Bool_ implements Type, Type\Defaultable {
 		return self::$instance ??= new self;
 	}
 
-	#[Override]
-	public function encode(mixed $value): bool {
-		throw new \Exception('Not implemented');
+	/** @since 1.0 */
+	public static function restoreValue(mixed $stored): ?bool {
+		return match(true) {
+			\is_bool($stored) => $stored,
+			\is_int($stored) => $stored !== 0,
+			\is_string($stored) => $stored !== '0' && $stored !== '',
+			default => null
+		};
 	}
 
 	#[Override]
-	public function restore(mixed $stored): bool {
-		throw new \Exception('Not implemented');
+	public function encode(mixed $value): Type\EncodeException|bool {
+		return match(true) {
+			\is_bool($value) => $value,
+			$value === null => self::ENCODE_DEFAULT,
+			default => new Type\EncodeException('Expected value to be ?bool, not '.\get_debug_type($value))
+		};
+	}
+
+	#[Override]
+	public function restore(mixed $stored): ?bool {
+		return self::restoreValue($stored);
 	}
 
 	#[Override]

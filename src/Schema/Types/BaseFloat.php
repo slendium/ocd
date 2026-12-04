@@ -11,34 +11,33 @@ use Slendium\Ocd\Schema\Type;
  * @author C. Fahner
  * @copyright Slendium 2026
  */
-abstract class BaseFloat implements Type, Type\Sized, Type\Defaultable, Type\SignAware {
-
-	/** @since 1.0 */
-	const int SIZE_FLOAT32 = 4;
-
-	/** @since 1.0 */
-	const int SIZE_FLOAT64 = 8;
+abstract class BaseFloat implements Type, Type\Sized, Type\Defaultable {
 
 	/** @since 1.0 */
 	const float ENCODE_DEFAULT = 0.0;
 
 	/** @since 1.0 */
-	public function __construct(
-
-		/** @var int<1,max> */
-		#[Override]
-		public readonly int $bytes = self::SIZE_FLOAT32,
-
-	) { }
-
-	#[Override]
-	public function encode(mixed $value): float {
-		throw new \Exception('Not implemented');
+	public static function restoreValue(mixed $stored): ?float {
+		return match(true) {
+			\is_float($stored) => $stored,
+			\is_numeric($stored) => (float)$stored,
+			default => null
+		};
 	}
 
 	#[Override]
-	public function restore(mixed $stored): float {
-		throw new \Exception('Not implemented');
+	public function encode(mixed $value): Type\EncodeException|float {
+		return match(true) {
+			\is_float($value) => $this->encodeFloat($value),
+			\is_numeric($value) => $this->encodeFloat((float)$value),
+			$value === null => self::ENCODE_DEFAULT,
+			default => new Type\EncodeException('Expected numeric-string|float|int|null, not '.\get_debug_type($value))
+		};
+	}
+
+	#[Override]
+	public function restore(mixed $stored): ?float {
+		return self::restoreValue($stored);
 	}
 
 	#[Override]
@@ -49,6 +48,18 @@ abstract class BaseFloat implements Type, Type\Sized, Type\Defaultable, Type\Sig
 	#[Override]
 	public function getDefault(): float {
 		return self::ENCODE_DEFAULT;
+	}
+
+	/** @since 1.0 */
+	protected function encodeFloat(float $value): Type\EncodeException|float {
+		return \is_finite($value)
+			? $this->encodeFiniteFloat($value)
+			: Type\EncodeException::forNonFiniteFloat($value);
+	}
+
+	/** @since 1.0 */
+	protected function encodeFiniteFloat(float $value): Type\EncodeException|float {
+		return $value;
 	}
 
 }

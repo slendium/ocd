@@ -11,4 +11,20 @@ use Exception;
  * @author C. Fahner
  * @copyright Slendium 2026
  */
-class EncodeException extends Exception { }
+class EncodeException extends Exception {
+
+	/** @since 1.0 */
+	public static function forNonFiniteFloat(float $value): self {
+		$value = \is_nan($value)
+			? 'NAN' // coercing NAN to string normally triggers a warning
+			: (string)$value; // INF or -INF
+
+		return new self("Expected floating point value to be finite, not `$value`");
+	}
+
+	/** @since 1.0 */
+	public static function forNumberOutOfRange(float|int $value, float|int $min, float|int $max): self {
+		return new self("Expected number to be in range [$min..$max], not $value");
+	}
+
+}

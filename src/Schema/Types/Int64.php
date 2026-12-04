@@ -13,13 +13,15 @@ use Slendium\Ocd\Schema\Type;
  * @copyright Slendium 2026
  */
 #[Attribute(Attribute::TARGET_PARAMETER)]
-final class UnsignedInt extends BaseInt {
+final class Int64 extends BaseInt {
+
+	/** @since 1.0 */
+	const int BYTES = 8;
 
 	#[Override]
-	public bool $isUnsigned {
-		get => true;
-	}
+	public readonly int $bytes = self::BYTES;
 
-	// TODO reject negative values
+	#[Override]
+	public readonly bool $isUnsigned = false;
 
 }

@@ -57,8 +57,8 @@ final class Types {
 			Entity\UniqueIdentifier::class => Types\UniqueIdentifier::instance(),
 			'array' => new Types\Map,
 			'string' => Types\String_::instance(),
-			'float' => Types\Float_::instance(),
-			'int' => Types\Int_::instance(),
+			'float' => Types\Float32::instance(),
+			'int' => Types\Int32::instance(),
 			'bool' => Types\Bool_::instance(),
 			default => \class_exists($type)
 				? self::getTypeImpliedByClass($type)

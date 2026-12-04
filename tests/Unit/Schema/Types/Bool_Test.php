@@ -7,7 +7,7 @@ use PHPUnit\Framework\TestCase;
 use Slendium\Ocd\Schema\Types\Bool_;
 
 /**
- * @since 1.0
+ * @internal
  * @author C. Fahner
  * @copyright Slendium 2026
  */

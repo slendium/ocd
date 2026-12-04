@@ -7,7 +7,7 @@ use PHPUnit\Framework\TestCase;
 use Slendium\Ocd\Schema\Types\DateTime;
 
 /**
- * @since 1.0
+ * @internal
  * @author C. Fahner
  * @copyright Slendium 2026
  */

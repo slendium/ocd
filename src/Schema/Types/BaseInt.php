@@ -29,22 +29,30 @@ abstract class BaseInt implements Type, Type\Sized, Type\Defaultable, Type\SignA
 	const int ENCODE_DEFAULT = 0;
 
 	/** @since 1.0 */
-	public function __construct(
-
-		/** @var int<1,max> */
-		#[Override]
-		public readonly int $bytes = self::SIZE_INT32,
-
-	) { }
-
-	#[Override]
-	public function encode(mixed $value): int {
-		throw new \Exception('Not implemented');
+	public function restoreValue(mixed $stored): ?int {
+		return match(true) {
+			\is_int($stored) => $stored,
+			\is_numeric($stored) => (int)$stored,
+			default => null
+		};
 	}
 
 	#[Override]
-	public function restore(mixed $stored): int {
-		throw new \Exception('Not implemented');
+	public function encode(mixed $value): Type\EncodeException|int {
+		return match(true) {
+			\is_int($value) => $this->encodeInt($value),
+			\is_float($value) => \is_finite($value)
+				? $this->encodeInt((int)$value)
+				: Type\EncodeException::forNonFiniteFloat($value),
+			\is_numeric($value) => $this->encodeInt((int)$value),
+			$value === null => self::ENCODE_DEFAULT,
+			default => new Type\EncodeException('Expected numeric-string|float|int|null, not '.\get_debug_type($value))
+		};
+	}
+
+	#[Override]
+	public function restore(mixed $stored): ?int {
+		return self::restoreValue($stored);
 	}
 
 	#[Override]
@@ -53,8 +61,13 @@ abstract class BaseInt implements Type, Type\Sized, Type\Defaultable, Type\SignA
 	}
 
 	#[Override]
-	public function getDefault(): float {
+	public function getDefault(): int {
 		return self::ENCODE_DEFAULT;
+	}
+
+	/** @since 1.0 */
+	protected function encodeInt(int $value): Type\EncodeException|int {
+		return $value;
 	}
 
 }

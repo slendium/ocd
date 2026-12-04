@@ -14,7 +14,7 @@ use Slendium\Ocd\Schema\Types\String_;
 use Slendium\OcdTests\Common\MockStringable;
 
 /**
- * @since 1.0
+ * @internal
  * @author C. Fahner
  * @copyright Slendium 2026
  */

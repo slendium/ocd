@@ -199,7 +199,7 @@ final class SchemaTest extends TestCase {
 	public function fields_shouldHaveIdWithSequentialValueType_whenEntityDeclaresOne(): void {
 		$sut = Schema::fromClass(SchemaTest\EntityWithSequentialId::class);
 
-		$result = Schema\TypeInfo::getEncodedType($sut->fields['id']->type::class);
+		$result = $sut->fields['id']->type->storageClass;
 
 		$this->assertSame(SequentialValue::class, $result);
 	}
@@ -208,7 +208,7 @@ final class SchemaTest extends TestCase {
 	public function fields_shouldHaveIdWithUniqueIdentifierType_whenEntityDeclaresOne(): void {
 		$sut = Schema::fromClass(SchemaTest\EntityWithUniqueId::class);
 
-		$result = Schema\TypeInfo::getEncodedType($sut->fields['id']->type::class);
+		$result = $sut->fields['id']->type->storageClass;
 
 		$this->assertSame(UniqueIdentifier::class, $result);
 	}

@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-use Slendium\Ocd\Schema\Type\EncodeException;
+use Slendium\Ocd\Schema\Type;
 use Slendium\Ocd\Schema\Types\String_;
 use Slendium\OcdTests\Common\MockStringable;
 
@@ -23,11 +23,12 @@ final class String_Test extends TestCase {
 
 	#[Test]
 	public function __construct_shouldNotThrow(): void {
-		$expectedResult = 10;
+		$expectedCharacterLimit = 10;
 
-		$result = new String_(characterLimit: $expectedResult)->characterLimit;
+		$result = new String_(characterLimit: $expectedCharacterLimit);
 
-		$this->assertSame($expectedResult, $result);
+		$this->assertSame(Type\StorageClass::UnicodeString, $result->storageClass);
+		$this->assertSame($expectedCharacterLimit, $result->characterLimit);
 	}
 
 	public static function encodeCases(): iterable { // @phpstan-ignore missingType.iterableValue
@@ -71,7 +72,7 @@ final class String_Test extends TestCase {
 
 		$result = $sut->encode($input);
 
-		$this->assertInstanceOf(EncodeException::class, $result);
+		$this->assertInstanceOf(Type\EncodeException::class, $result);
 	}
 
 	public static function restoreCases(): iterable { // @phpstan-ignore missingType.iterableValue

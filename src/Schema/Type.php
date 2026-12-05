@@ -11,13 +11,11 @@ use Slendium\Ocd\Common\Blob;
  * own code or third party plugins don't accidentally (or maliciously) leave the database in an invalid
  * state.
  *
- * Database implementations extract the storage type of a field by analyzing its schema type.
- * To specify a storage type, implementations must declare a return type for the {@see ::encode()} method.
- * The return type must be either a class, `array`, `string`, `float`, `int`, or `bool` and may be in
- * a union with {@see Type\EncodeException}, but all other DNF types are disallowed.
- *
- * Database implementations are free to reject any type except {@see \DateTimeInterface}, {@see \BackedEnum},
- * {@see \Slendium\Ocd\Common\Blob}, and the builtin types mentioned above.
+ * Types may indicate their storage format using the {@see ::$storageClass} property.
+ * This property can contain either a `class-string` or a {@see Type\StorageClass}.
+ * Implementations are free to reject any `class-string` except `DateTimeInterface`, `BackedEnum`,
+ * {@see \Slendium\Ocd\Common\ByteStream}, {@see \Slendium\Ocd\Entity\SequentialValue} or
+ * {@see \Slendium\Ocd\Entity\UniqueIdentifier}.
  *
  * ## Storage optimizations
  *
@@ -29,7 +27,7 @@ use Slendium\Ocd\Common\Blob;
  * * Implement {@see Type\CharacterLimited} to limit the characters stored by a string type
  * * Implement {@see Type\ByteLimited} to limit the bytes stored by a binary blob type
  * * Implement {@see Type\Sized} to limit the bytes stored by numeric types
- * * Implement {@see Type\Unsigned} to optimize the space used by unsigned numeric values
+ * * Implement {@see Type\SignAware} to optimize the space used by unsigned numeric values
  *
  * ## Custom updates
  *
@@ -84,6 +82,12 @@ use Slendium\Ocd\Common\Blob;
  * @copyright Slendium 2026
  */
 interface Type {
+
+	/**
+	 * @since 1.0
+	 * @var Type\StorageClass|class-string
+	 */
+	public Type\StorageClass|string $storageClass { get; }
 
 	/**
 	 * Encodes a value into its database representation.

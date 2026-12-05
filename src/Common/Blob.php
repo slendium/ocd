@@ -2,21 +2,38 @@
 
 namespace Slendium\Ocd\Common;
 
+use IteratorAggregate;
+use Override;
+use Traversable;
+
 /**
- * Wrapper to distinguish a text string from a binary blob.
+ * A read-only, in-memory binary blob.
  *
  * @since 1.0
+ * @implements IteratorAggregate<int,non-empty-string>
  * @author C. Fahner
  * @copyright Slendium 2026
  */
-final readonly class Blob {
+final class Blob implements ByteStream, IteratorAggregate {
+
+	#[Override]
+	public int $length {
+		get => \strlen($this->bytes);
+	}
 
 	/** @since 1.0 */
 	public function __construct(
 
 		/** @since 1.0 */
-		public string $bytes,
+		public readonly string $bytes,
 
 	) { }
+
+	#[Override]
+	public function getIterator(): Traversable {
+		if ($this->bytes !== '') {
+			yield $this->bytes;
+		}
+	}
 
 }

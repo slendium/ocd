@@ -20,6 +20,9 @@ final class Bool_ implements Type, Type\Defaultable {
 
 	private static self $instance;
 
+	#[Override]
+	public final readonly Type\StorageClass $storageClass = Type\StorageClass::Bool;
+
 	/** @since 1.0 */
 	public static function instance(): self {
 		return self::$instance ??= new self;

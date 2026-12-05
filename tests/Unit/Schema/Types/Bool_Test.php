@@ -22,6 +22,7 @@ final class Bool_Test extends TestCase {
 		$result = new Bool_;
 
 		// Assert
+		$this->assertSame(Type\StorageClass::Bool, $result->storageClass);
 		$this->assertSame(false, $result->getDefault());
 		$this->assertTrue($result->isDefault(false));
 		$this->assertFalse($result->isDefault(true));

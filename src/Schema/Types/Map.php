@@ -18,6 +18,9 @@ final class Map implements Type, Type\Defaultable {
 	/** @since 1.0 */
 	const array ENCODE_DEFAULT = [ ];
 
+	#[Override]
+	public final readonly Type\StorageClass $storageClass = Type\StorageClass::Structured;
+
 	/** @return array<mixed> */
 	#[Override]
 	public function encode(mixed $value): array {

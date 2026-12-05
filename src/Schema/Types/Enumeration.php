@@ -16,6 +16,12 @@ use Slendium\Ocd\Schema\Type;
 #[Attribute(Attribute::TARGET_PARAMETER)]
 final class Enumeration implements Type {
 
+	/** @var class-string */
+	#[Override]
+	public final string $storageClass {
+		get => $this->backedEnumClass;
+	}
+
 	/** @since 1.0 */
 	public function __construct(
 

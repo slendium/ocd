@@ -28,6 +28,7 @@ final class Float_Test extends TestCase {
 		$sut = new $class;
 
 		// Assert (defaults)
+		$this->assertSame(Type\StorageClass::Float, $sut->storageClass);
 		$default = $sut->getDefault();
 		$this->assertSame(0.0, $default);
 		$this->assertTrue($sut->isDefault($default));

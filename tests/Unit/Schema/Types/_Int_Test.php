@@ -33,6 +33,7 @@ final class _Int_Test extends TestCase {
 		$sut = new $class;
 
 		// Assert (defaults)
+		$this->assertSame(Type\StorageClass::Int, $sut->storageClass);
 		$default = $sut->getDefault();
 		$this->assertSame(0, $default);
 		$this->assertTrue($sut->isDefault($default));

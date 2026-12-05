@@ -25,4 +25,17 @@ final class BlobTest extends TestCase {
 		$this->assertSame($bytes, $result->bytes);
 	}
 
+	#[Test]
+	public function getIterator_shouldYieldEntireString(): void {
+		$bytes = '16ada8ac-b528-44a2-b77f-d5d40bb0a66b';
+		$sut = new Blob($bytes);
+
+		$result = '';
+		foreach ($sut as $part) {
+			$result .= $part;
+		}
+
+		$this->assertSame($bytes, $result);
+	}
+
 }

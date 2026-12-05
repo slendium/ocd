@@ -24,6 +24,9 @@ final class String_ implements Type, Type\CharacterLimited, Type\Defaultable {
 
 	private static self $instance;
 
+	#[Override]
+	public final readonly Type\StorageClass $storageClass = Type\StorageClass::UnicodeString;
+
 	/** @internal */
 	public static function instance(): self {
 		return self::$instance ??= new self;

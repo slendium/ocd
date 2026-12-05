@@ -18,6 +18,10 @@ final class DateTime implements Type {
 
 	private static self $instance;
 
+	/** @var class-string */
+	#[Override]
+	public final readonly string $storageClass = DateTimeImmutable::class;
+
 	/** @internal */
 	public static function instance(): self {
 		return self::$instance ??= new self;

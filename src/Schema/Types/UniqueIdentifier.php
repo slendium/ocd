@@ -16,6 +16,10 @@ final class UniqueIdentifier implements Type {
 
 	private static self $instance;
 
+	/** @var class-string */
+	#[Override]
+	public final readonly string $storageClass = UniqueIdentifierValue::class;
+
 	public static function instance(): self {
 		return self::$instance ??= new self;
 	}

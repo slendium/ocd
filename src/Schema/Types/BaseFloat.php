@@ -16,6 +16,9 @@ abstract class BaseFloat implements Type, Type\Sized, Type\Defaultable {
 	/** @since 1.0 */
 	const float ENCODE_DEFAULT = 0.0;
 
+	#[Override]
+	public final readonly Type\StorageClass $storageClass = Type\StorageClass::Float;
+
 	/** @since 1.0 */
 	public static function restoreValue(mixed $stored): ?float {
 		return match(true) {

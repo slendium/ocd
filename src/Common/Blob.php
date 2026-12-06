@@ -4,6 +4,8 @@ namespace Slendium\Ocd\Common;
 
 use IteratorAggregate;
 use Override;
+use ReflectionClass;
+use Stringable;
 use Traversable;
 
 /**
@@ -19,6 +21,17 @@ final class Blob implements ByteStream, IteratorAggregate {
 	#[Override]
 	public int $length {
 		get => \strlen($this->bytes);
+	}
+
+	/**
+	 * Creates a lazy ghost blob from a `Stringable`, not touching the `Stringable` until the blob
+	 * is actually used.
+	 * @since 1.0
+	 */
+	public static function fromStringable(Stringable $stringable): self {
+		return new ReflectionClass(__CLASS__)->newLazyGhost(function(self $obj) use ($stringable) {
+			$obj->__construct($stringable->__toString());
+		});
 	}
 
 	/** @since 1.0 */

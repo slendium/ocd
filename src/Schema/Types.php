@@ -10,7 +10,7 @@ use ReflectionAttribute;
 use ReflectionNamedType;
 use ReflectionParameter;
 
-use Slendium\Ocd\Common\Blob;
+use Slendium\Ocd\Common\ByteStream;
 use Slendium\Ocd\Entity;
 
 /**
@@ -49,10 +49,9 @@ final class Types {
 	private static function getImpliedType(ReflectionParameter $parameter): Type|string {
 		$type = self::getTypeIdentifier($parameter);
 		return match($type) {
-			Blob::class => Types\Blob::instance(),
 			DateTime::class => Types\DateTimeMutable::instance(),
+			DateTimeInterface::class,
 			DateTimeImmutable::class => Types\DateTime::instance(),
-			DateTimeInterface::class => Types\DateTime::instance(),
 			Entity\SequentialValue::class => Types\SequentialValue::instance(),
 			Entity\UniqueIdentifier::class => Types\UniqueIdentifier::instance(),
 			'array' => new Types\Map,
@@ -71,9 +70,15 @@ final class Types {
 	 * @return Type|class-string
 	 */
 	private static function getTypeImpliedByClass(string $class): Type|string {
-		return \is_a($class, BackedEnum::class, allow_string: true)
-			? new Types\Enumeration($class)
-			: $class;
+		if (\is_a($class, BackedEnum::class, allow_string: true)) {
+			return new Types\Enumeration($class);
+		}
+
+		if (\is_a($class, ByteStream::class, allow_string: true)) {
+			return Types\Binary::instance();
+		}
+
+		return $class;
 	}
 
 	private static function getTypeIdentifier(ReflectionParameter $parameter): string {

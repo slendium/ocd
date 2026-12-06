@@ -37,7 +37,7 @@ abstract class BaseInt implements Type, Type\Sized, Type\Defaultable, Type\SignA
 				: Type\EncodeException::forNonFiniteFloat($value),
 			\is_numeric($value) => $this->encodeInt((int)$value),
 			$value === null => self::ENCODE_DEFAULT,
-			default => new Type\EncodeException('Expected numeric-string|float|int|null, not '.\get_debug_type($value))
+			default => Type\EncodeException::forUnexpectedType($value, 'numeric-string|float|int|null')
 		};
 	}
 

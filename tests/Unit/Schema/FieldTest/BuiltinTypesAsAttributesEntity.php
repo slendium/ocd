@@ -25,8 +25,8 @@ final readonly class BuiltinTypesAsAttributesEntity implements Entity {
 		#[SchemaTypes\DateTimeMutable]
 		public mixed $dateTimeMutable,
 
-		#[SchemaTypes\Blob]
-		public mixed $blob,
+		#[SchemaTypes\Binary]
+		public mixed $binary,
 
 		#[SchemaTypes\Enumeration(FakeBackedEnum::class)]
 		public mixed $enum,

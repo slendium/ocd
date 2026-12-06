@@ -34,7 +34,7 @@ abstract class BaseFloat implements Type, Type\Sized, Type\Defaultable {
 			\is_float($value) => $this->encodeFloat($value),
 			\is_numeric($value) => $this->encodeFloat((float)$value),
 			$value === null => self::ENCODE_DEFAULT,
-			default => new Type\EncodeException('Expected numeric-string|float|int|null, not '.\get_debug_type($value))
+			default => Type\EncodeException::forUnexpectedType($value, 'numeric-string|float|int|null')
 		};
 	}
 

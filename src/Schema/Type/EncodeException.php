@@ -14,6 +14,11 @@ use Exception;
 class EncodeException extends Exception {
 
 	/** @since 1.0 */
+	public static function forUnexpectedType(mixed $value, string $expected): self {
+		return new self("Expected $expected, not ".\get_debug_type($value));
+	}
+
+	/** @since 1.0 */
 	public static function forNonFiniteFloat(float $value): self {
 		$value = \is_nan($value)
 			? 'NAN' // coercing NAN to string normally triggers a warning

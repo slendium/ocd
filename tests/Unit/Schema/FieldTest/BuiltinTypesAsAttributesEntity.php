@@ -31,8 +31,8 @@ final readonly class BuiltinTypesAsAttributesEntity implements Entity {
 		#[SchemaTypes\Map]
 		public mixed $map,
 
-		#[SchemaTypes\String_]
-		public mixed $string,
+		#[SchemaTypes\UnicodeString]
+		public mixed $unicodeString,
 
 		#[SchemaTypes\Float32]
 		public mixed $float32,

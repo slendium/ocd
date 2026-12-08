@@ -14,7 +14,7 @@ use Slendium\Ocd\Schema\Type;
  * @copyright Slendium 2026
  */
 #[Attribute(Attribute::TARGET_PARAMETER)]
-final class String_ implements Type, Type\CharacterLimited, Type\Defaultable {
+final class UnicodeString implements Type, Type\CharacterLimited, Type\Defaultable {
 
 	/** @since 1.0 */
 	const int DEFAULT_CHARACTER_LIMIT = 150;
@@ -25,19 +25,22 @@ final class String_ implements Type, Type\CharacterLimited, Type\Defaultable {
 	private static self $instance;
 
 	#[Override]
-	public final readonly Type\StorageClass $storageClass = Type\StorageClass::UnicodeString;
+	public final readonly Type\StorageClass $storageClass = Type\StorageClass::String;
 
 	/** @internal */
 	public static function instance(): self {
 		return self::$instance ??= new self;
 	}
 
-	/** @since 1.0 */
-	public static function restoreValue(mixed $value): ?string {
+	/**
+	 * @since 1.0
+	 * @return ($stored is Stringable|string|float|int ? string : null)
+	 */
+	public static function restoreValue(mixed $stored): ?string {
 		return match(true) {
-			\is_string($value) => $value,
-			\is_float($value) || \is_int($value) => (string)$value,
-			$value instanceof Stringable => $value->__toString(),
+			\is_string($stored) => $stored,
+			\is_float($stored) || \is_int($stored) => (string)$stored,
+			$stored instanceof Stringable => $stored->__toString(),
 			default => null
 		};
 	}
@@ -53,16 +56,13 @@ final class String_ implements Type, Type\CharacterLimited, Type\Defaultable {
 
 	#[Override]
 	public function encode(mixed $value): Type\EncodeException|string {
-		if ($value === null) {
-			return self::ENCODE_DEFAULT;
-		} else if (\is_string($value)) {
-			return $this->ensureLimit($value);
-		} else if (\is_float($value) || \is_int($value)) {
-			return $this->ensureLimit((string)$value);
-		} else if ($value instanceof Stringable) {
-			return $this->ensureLimit($value->__toString());
-		}
-		return new Type\EncodeException('Expected a value that can be stringified, received a '.\get_debug_type($value));
+		return match(true) {
+			$value === null => self::ENCODE_DEFAULT,
+			\is_string($value) => $this->ensureLimit($value),
+			\is_float($value) || \is_int($value) => $this->ensureLimit((string)$value),
+			$value instanceof Stringable => $this->ensureLimit($value->__toString()),
+			default => Type\EncodeException::forUnexpectedType($value, 'Stringable|string|float|int|null')
+		};
 	}
 
 	#[Override]

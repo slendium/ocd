@@ -36,10 +36,10 @@ enum StorageClass {
 	case List;
 
 	/**
-	 * A string of utf-8 characters.
+	 * A string of characters, assumed to be encoded as utf-8 by default.
 	 * @since 1.0
 	 */
-	case UnicodeString;
+	case String;
 
 	/**
 	 * IEEE 754 32 or 64 bit floating point numbers, except `INF` or `NAN`.

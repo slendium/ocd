@@ -55,7 +55,7 @@ final class Types {
 			Entity\SequentialValue::class => Types\SequentialValue::instance(),
 			Entity\UniqueIdentifier::class => Types\UniqueIdentifier::instance(),
 			'array' => new Types\Map,
-			'string' => Types\String_::instance(),
+			'string' => Types\UnicodeString::instance(),
 			'float' => Types\Float32::instance(),
 			'int' => Types\Int32::instance(),
 			'bool' => Types\Bool_::instance(),

@@ -5,12 +5,13 @@ namespace Slendium\OcdTests\Unit\Schema\Types;
 use DateTime;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 use Slendium\Ocd\Schema\Type;
-use Slendium\Ocd\Schema\Types\String_;
+use Slendium\Ocd\Schema\Types;
 use Slendium\OcdTests\Common\MockStringable;
 
 /**
@@ -18,16 +19,17 @@ use Slendium\OcdTests\Common\MockStringable;
  * @author C. Fahner
  * @copyright Slendium 2026
  */
-#[CoversClass(String_::class)]
-final class String_Test extends TestCase {
+#[CoversClass(Types\UnicodeString::class)]
+#[CoversMethod(Type\EncodeException::class, 'forUnexpectedType')]
+final class UnicodeStringTest extends TestCase {
 
 	#[Test]
 	public function __construct_shouldNotThrow(): void {
 		$expectedCharacterLimit = 10;
 
-		$result = new String_(characterLimit: $expectedCharacterLimit);
+		$result = new Types\UnicodeString(characterLimit: $expectedCharacterLimit);
 
-		$this->assertSame(Type\StorageClass::UnicodeString, $result->storageClass);
+		$this->assertSame(Type\StorageClass::String, $result->storageClass);
 		$this->assertSame($expectedCharacterLimit, $result->characterLimit);
 	}
 
@@ -47,7 +49,7 @@ final class String_Test extends TestCase {
 
 	#[Test, DataProvider('encodeCases')]
 	public function encode_shouldProduceExpectedResult(mixed $input, mixed $expectedResult): void {
-		$sut = new String_;
+		$sut = new Types\UnicodeString;
 
 		$result = $sut->encode($input);
 
@@ -68,7 +70,7 @@ final class String_Test extends TestCase {
 	/** @param int<1,max> $charLimit */
 	#[Test, DataProvider('encodeExceptionCases')]
 	public function encode_shouldReturnEncodeException(mixed $input, int $charLimit): void {
-		$sut = new String_(characterLimit: $charLimit);
+		$sut = new Types\UnicodeString(characterLimit: $charLimit);
 
 		$result = $sut->encode($input);
 
@@ -96,7 +98,7 @@ final class String_Test extends TestCase {
 	#[Test, DataProvider('restoreCases')]
 	public function restoreValue_shouldReturnExpectedResult(mixed $input, mixed $expectedResult): void {
 		// Act
-		$result = String_::restoreValue($input);
+		$result = Types\UnicodeString::restoreValue($input);
 
 		// Assert
 		$this->assertSame($expectedResult, $result);
@@ -104,7 +106,7 @@ final class String_Test extends TestCase {
 
 	#[Test, DataProvider('restoreCases')]
 	public function restore_shouldReturnExpectedResult(mixed $input, mixed $expectedResult): void {
-		$sut = new String_;
+		$sut = new Types\UnicodeString;
 
 		$result = $sut->restore($input);
 
@@ -119,7 +121,7 @@ final class String_Test extends TestCase {
 
 	#[Test, DataProvider('isDefaultCases')]
 	public function isDefault_shouldReturnExpectedResult(mixed $input, bool $expectedResult): void {
-		$sut = new String_;
+		$sut = new Types\UnicodeString;
 
 		$result = $sut->isDefault($input);
 
@@ -128,7 +130,7 @@ final class String_Test extends TestCase {
 
 	#[Test]
 	public function getDefault_shouldReturnEmptyString(): void {
-		$sut = new String_;
+		$sut = new Types\UnicodeString;
 
 		$result = $sut->getDefault();
 

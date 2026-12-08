@@ -18,7 +18,7 @@ use Slendium\Ocd\Schema\Type;
 final class MockStringType implements Type, Type\Defaultable {
 
 	#[Override]
-	public readonly Type\StorageClass $storageClass = Type\StorageClass::UnicodeString;
+	public readonly Type\StorageClass $storageClass = Type\StorageClass::String;
 
 	public function __construct(
 

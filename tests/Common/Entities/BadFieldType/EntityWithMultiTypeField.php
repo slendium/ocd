@@ -19,7 +19,7 @@ final readonly class EntityWithMultiTypeField implements Entity {
 		#[Override]
 		public Entity\UniqueIdentifier $id,
 
-		#[Types\Int16, Types\String_]
+		#[Types\Int16, Types\UnicodeString]
 		public string $field,
 
 	) { }

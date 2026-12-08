@@ -26,7 +26,7 @@ class DefinitionException extends Exception {
 		$fieldDescription = self::describeField($field);
 		$givenType = $field->getType();
 
-		return new self("Unexpected unsupported type `$givenType` for field $fieldDescription");
+		return new self("Unsupported type `$givenType` for field $fieldDescription");
 	}
 
 	/** @internal */

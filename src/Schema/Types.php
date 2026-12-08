@@ -49,7 +49,7 @@ final class Types {
 	private static function getImpliedType(ReflectionParameter $parameter): Type|string {
 		$type = self::getTypeIdentifier($parameter);
 		return match($type) {
-			DateTime::class => Types\DateTimeMutable::instance(),
+			//DateTime::class => Types\DateTimeMutable::instance(), // disabled until #147 is implemented
 			DateTimeInterface::class,
 			DateTimeImmutable::class => Types\DateTime::instance(),
 			Entity\SequentialValue::class => Types\SequentialValue::instance(),

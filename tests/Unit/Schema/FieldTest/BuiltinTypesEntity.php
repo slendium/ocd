@@ -22,7 +22,7 @@ final readonly class BuiltinTypesEntity implements Entity {
 		#[Override]
 		public Entity\UniqueIdentifier $id,
 
-		public DateTime $dateTime,
+		//public DateTime $dateTime, // disabled until #147 is implemented
 
 		public DateTimeImmutable $dateTimeImmutable,
 

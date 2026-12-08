@@ -27,7 +27,7 @@ final class UniqueIdentifier implements JsonSerializable {
 
 	/** @since 1.0 */
 	public static function generate(): self {
-		return new ReflectionClass(self::class)->newLazyGhost(static function(self $object) { });
+		return new ReflectionClass(__CLASS__)->newLazyGhost(static function(self $object) { });
 	}
 
 	/** @since 1.0 */

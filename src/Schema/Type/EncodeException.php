@@ -13,9 +13,20 @@ use Exception;
  */
 class EncodeException extends Exception {
 
-	/** @since 1.0 */
-	public static function forUnexpectedType(mixed $value, string $expected): self {
-		return new self("Expected $expected, not ".\get_debug_type($value));
+	/**
+	 * @since 1.0
+	 * @param list<non-empty-string>|non-empty-string $allowed
+	 */
+	public static function forUnexpectedType(mixed $value, array|string $allowed): self {
+		$shortName = \get_debug_type($value)
+			|> \explode('\\', ?)
+			|> \array_last(?);
+
+		if (\is_array($allowed)) {
+			$allowed = \implode('|', $allowed);
+		}
+
+		return new self("Expected $allowed, not $shortName");
 	}
 
 	/** @since 1.0 */

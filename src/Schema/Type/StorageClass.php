@@ -18,10 +18,22 @@ namespace Slendium\Ocd\Schema\Type;
 enum StorageClass {
 
 	/**
-	 * Structured data stored as objects and/or arrays, such as JSON data.
+	 * Structured data stored as a dictionary / hash map.
+	 *
+	 * Translates to a JSON object on SQL databases that support it.
+	 *
 	 * @since 1.0
 	 */
-	case Structured;
+	case Dictionary;
+
+	/**
+	 * Structured data stored as a list / array.
+	 *
+	 * Translates to a JSON array on SQL databases that support it.
+	 *
+	 * @since 1.0
+	 */
+	case List;
 
 	/**
 	 * A string of utf-8 characters.

@@ -38,8 +38,22 @@ interface Collection {
 	/**
 	 * Creates a new command that allows inserting one or more documents into the collection.
 	 *
-	 * Only values that map to a {@see Schema\StorageClass} can be inserted safely.
-	 * The behavior of inserting any other type of value is implementation dependent.
+	 * Implementations are required to support the following types:
+	 *
+	 * * Any `DateTimeInterface` implementation
+	 * * Any `BackedEnum` implementation
+	 * * {@see Common\ByteStream}'s for binary data
+	 * * {@see Entity\SequentialValue}'s and {@see Entity\UniqueIdentifier}'s
+	 * * An `array` is interpreted differently depending on the results of `array_is_list()`
+	 *  	* `true`: it is assumed to be a {@see Schema\Type\StorageClass::List}
+	 *  	* `false`: it is assumed to be a {@see Schema\Type\StorageClass::Dictionary}
+	 *  	* Empty arrays should be `(object)`-cast to ensure they are stored as empty dictionaries
+	 * * A `stdClass` is assumed to be a dictionary
+	 * * Any `ArrayAccess&Countable&Traversable` is assumed to be a dictionary
+	 * * `string`, which is assumed to be utf-8 encoded
+	 * * `float`, `int`, `bool` - self explanatory
+	 *
+	 * The behavior of inserting any other type of value is implementation-specific.
 	 *
 	 * @since 1.0
 	 * @see Collection\InsertCommand

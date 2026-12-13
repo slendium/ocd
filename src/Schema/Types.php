@@ -7,6 +7,7 @@ use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
 use ReflectionAttribute;
+use ReflectionClass;
 use ReflectionNamedType;
 use ReflectionParameter;
 
@@ -76,6 +77,11 @@ final class Types {
 
 		if (\is_a($class, ByteStream::class, allow_string: true)) {
 			return Types\Binary::instance();
+		}
+
+		$implProvider = Type\ImplementationProvider::getInstance(new ReflectionClass($class));
+		if ($implProvider !== null) {
+			return $implProvider->implementation;
 		}
 
 		return $class;

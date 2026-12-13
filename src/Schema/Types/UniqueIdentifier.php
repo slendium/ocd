@@ -30,6 +30,7 @@ final class UniqueIdentifier implements Type {
 	public static function restoreValue(mixed $stored): ?UniqueIdentifierValue {
 		return match(true) {
 			\is_string($stored) || $stored instanceof Stringable => new UniqueIdentifierValue($stored),
+			\is_int($stored) => new UniqueIdentifierValue((string)$stored),
 			$stored instanceof UniqueIdentifierValue => $stored, // @phpstan-ignore instanceof.alwaysFalse (bug?)
 			default => null
 		};

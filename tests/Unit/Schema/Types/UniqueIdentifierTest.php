@@ -51,10 +51,10 @@ final class UniqueIdentifierTest extends TestCase {
 	public static function restoreCases(): iterable { // @phpstan-ignore missingType.iterableValue
 		yield [ '', new UniqueIdentifier('') ];
 		yield [ 'foo', new UniqueIdentifier('foo') ];
+		yield [ 1, new UniqueIdentifier('1') ];
 		$instance = new UniqueIdentifier('bar');
 		yield [ $instance, $instance ];
 		yield [ null, null ];
-		yield [ 1, null ];
 		yield [ 1.0, null ];
 	}
 

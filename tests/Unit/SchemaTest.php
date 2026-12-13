@@ -11,6 +11,7 @@ use PHPUnit\Framework\TestCase;
 use Slendium\Ocd\Entity\SequentialValue;
 use Slendium\Ocd\Entity\UniqueIdentifier;
 use Slendium\Ocd\Schema;
+use Slendium\OcdTests\Common\StateType;
 use Slendium\OcdTests\Common\Entities as TestEntities;
 
 /**
@@ -211,6 +212,15 @@ final class SchemaTest extends TestCase {
 		$result = $sut->fields['id']->type->storageClass;
 
 		$this->assertSame(UniqueIdentifier::class, $result);
+	}
+
+	#[Test]
+	public function fields_shouldIncludeClassTypedField_whenTypeProvidesOwnSchemaImplementation(): void {
+		$sut = Schema::fromClass(TestEntities\EntityWithTypedObjectField::class);
+
+		$result = $sut->fields['state'];
+
+		$this->assertInstanceOf(StateType::class, $result->type);
 	}
 
 }

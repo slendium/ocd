@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
 use Slendium\Ocd\Common\PartialObject;
 use Slendium\Ocd\Document\MutableDocument;
 use Slendium\Ocd\Entity\SchemaAssembler;
+use Slendium\OcdTests\Common\Entities as TestEntities;
+use Slendium\OcdTests\Common\State as FakeState;
 
 /**
  * @internal
@@ -119,6 +121,20 @@ final class SchemaAssemblerTest extends TestCase {
 
 		$this->assertFalse(PartialObject::isPartial($result->ref));
 		$this->assertSame($expectedName, $result->ref->name);
+	}
+
+	#[Test]
+	public function assemble_shouldConstructEntityWithClassField_whenClassHasOwnSchemaTypeImplementation(): void {
+		$doc = new MutableDocument([
+			'id' => '1',
+			'state' => 0xff,
+		]);
+		$sut = new SchemaAssembler;
+
+		$result = $sut->assemble($doc, TestEntities\EntityWithTypedObjectField::class);
+
+		$this->assertInstanceOf(TestEntities\EntityWithTypedObjectField::class, $result);
+		$this->assertInstanceOf(FakeState::class, $result->state);
 	}
 
 }

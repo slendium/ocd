@@ -21,7 +21,7 @@ To use the ORM you also need to add one of the database-specific implementations
 * [MongoDB](https://git.frisiapp.com/slendium/ocd-mongodb)
 * [In-memory](https://git.frisiapp.com/slendium/ocd-memory) (for testing)
 
-For implementors there is also the [OCD conformance](https://git.frisiapp.com/slendium/ocd-conformance-tests) package,
+For implementors there is also the [OCD tests](https://git.frisiapp.com/slendium/ocd-conformance-tests) package,
 which contains implementation guides and PHPUnit tests.
 
 ## Terminology
@@ -68,6 +68,9 @@ final readonly class Product implements Entity {
 		// Automatically create references to other entities (aka. foreign keys)
 		public Category $category,
 
+		// ... or integrate custom objects with their own (de)serialization logic
+		public CustomState $state,
+
 		// Backed enums automatically become part of the schema
 		public Condition $condition = Condition::New,
 
@@ -89,17 +92,16 @@ An example using the built-in "document shape" query builder:
 ```php
 use Slendium\Ocd\Query\DocumentShape as Q;
 
-$filter = Q::shape([
+$filter = Q::create([
 	'year' => 2026, // match a literal int
 	'views' => Q::gte(1000),
 	'title' => Q::regex('^'),
-	'tags' => Q::containsSome([ 'news', 'updates' ])
+	'tags' => Q::matchSome([ 'news', 'updates' ])
 ]);
 
 $cursor = $collection->openCursor()
 	|> Cursor::filter(?, $filter)
-	|> Cursor::skip(?, $page * PAGE_SIZE)
-	|> Cursor::limit(?, PAGE_SIZE);
+	|> Cursor::scroll(?, $page * PAGE_SIZE, PAGE_SIZE);
 
 foreach ($cursor as $doc) { } // do something with each document
 ```
@@ -129,24 +131,21 @@ $collection->startInsert([ $document ])
 #### Updating data
 
 Data can be updated by providing a query and a list of update statements.
-Analogous to the data querying example, update statement lists can be constructed manually or through
-builder utilities.
+Analogous to the query example, update lists can be constructed manually or through builder utilities.
 An example:
 
 ```php
 use Slendium\Ocd\Query\DocumentShape as Q;
 use Slendium\Ocd\Query\DocumentUpdate as U;
 
-$filter = Q::shape([ 'id' => $updateId ]);
-
 $updates = U::create([
 	'name' => $newName,
 	'modificationCount' => U::add(1),
 	'auditLog' => U::append("At $modifiedAt, user {$user->name} changed name to `$newName`"),
-	'details' => U::path([ 'neverModifiedFlag', U::unset() ])
+	'details' => U::path([ 'cleanFlag', U::reset() ])
 ]);
 
-$collection->startUpdate($filter, $updates)
+$collection->startUpdate(Q::createForId($id), $updates)
 	|> UpdateCommand::execute(?);
 ```
 
@@ -156,9 +155,7 @@ Data can be deleted by creating a delete command and executing it.
 An example:
 
 ```php
-$filter = Q::shape([ 'id' => $id ]);
-
-$collection->startDelete($filter)
+$collection->startDelete(Q::createForId($id))
 	|> DeleteCommand::enforceLimit(?, 1)
 	|> DeleteCommand::execute(?);
 ```
@@ -169,7 +166,7 @@ $collection->startDelete($filter)
 1. **[Done]** Data manipulation (create, update, delete)
 1. **[Done]** Reading queried data from a cursor
 1. **[Done]** Relationships and indices
-1. Entity reassembly
+1. **[Done]** Entity reassembly
 1. Geospatial data
 1. Subquery support
 1. Data aggregation

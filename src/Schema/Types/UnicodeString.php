@@ -61,7 +61,7 @@ final class UnicodeString implements Type, Type\CharacterLimited, Type\Defaultab
 			\is_string($value) => $this->ensureLimit($value),
 			\is_float($value) || \is_int($value) => $this->ensureLimit((string)$value),
 			$value instanceof Stringable => $this->ensureLimit($value->__toString()),
-			default => Type\EncodeException::forUnexpectedType($value, 'Stringable|string|float|int|null')
+			default => Type\EncodeException::forUnexpectedType($value, [ 'Stringable', 'string', 'float', 'int', 'null' ])
 		};
 	}
 

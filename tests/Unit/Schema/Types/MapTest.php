@@ -4,18 +4,19 @@ namespace Slendium\OcdTests\Unit\Schema\Types;
 
 use stdClass;
 use ArrayAccess;
+use Attribute;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\TestCase;
 
 use Slendium\Ocd\Query\Update;
 use Slendium\Ocd\Query\ValuePath;
 use Slendium\Ocd\Schema\Type;
 use Slendium\Ocd\Schema\Types\Map;
 use Slendium\OcdTests\Common\StubDictionary;
+use Slendium\OcdTests\Common\TestCase\TypeTestCase;
 
 /**
  * @internal
@@ -24,7 +25,12 @@ use Slendium\OcdTests\Common\StubDictionary;
  */
 #[CoversClass(Map::class)]
 #[CoversMethod(Type\EncodeException::class, 'forUnexpectedType')]
-final class MapTest extends TestCase {
+final class MapTest extends TypeTestCase {
+
+	#[Test]
+	public function Map_shouldBeUsableAsParameterAttribute(): void {
+		$this->assertClassHasAttributeFlag(Map::class, Attribute::TARGET_PARAMETER);
+	}
 
 	#[Test]
 	public function __construct_shouldNotThrow(): void {

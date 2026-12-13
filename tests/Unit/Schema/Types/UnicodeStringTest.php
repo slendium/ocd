@@ -2,17 +2,18 @@
 
 namespace Slendium\OcdTests\Unit\Schema\Types;
 
+use Attribute;
 use DateTime;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\TestCase;
 
 use Slendium\Ocd\Schema\Type;
 use Slendium\Ocd\Schema\Types;
 use Slendium\OcdTests\Common\MockStringable;
+use Slendium\OcdTests\Common\TestCase\TypeTestCase;
 
 /**
  * @internal
@@ -21,7 +22,12 @@ use Slendium\OcdTests\Common\MockStringable;
  */
 #[CoversClass(Types\UnicodeString::class)]
 #[CoversMethod(Type\EncodeException::class, 'forUnexpectedType')]
-final class UnicodeStringTest extends TestCase {
+final class UnicodeStringTest extends TypeTestCase {
+
+	#[Test]
+	public function UnicodeString_shouldBeUsableAsParameterAttribute(): void {
+		$this->assertClassHasAttributeFlag(Types\UnicodeString::class, Attribute::TARGET_PARAMETER);
+	}
 
 	#[Test]
 	public function __construct_shouldNotThrow(): void {

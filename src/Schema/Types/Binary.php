@@ -62,7 +62,7 @@ final class Binary implements Type, Type\ByteLimited {
 			$value instanceof ByteStream => $this->encodeStream(new CheckedByteStream($value)),
 			$value instanceof Stringable => $this->encodeStream(new Blob($value->__toString())),
 			$value === null => new Blob(''),
-			default => Type\EncodeException::forUnexpectedType($value, 'ByteStream|Stringable|string|null')
+			default => Type\EncodeException::forUnexpectedType($value, [ 'ByteStream', 'Stringable', 'string', 'null' ])
 		};
 	}
 

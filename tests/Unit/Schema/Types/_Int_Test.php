@@ -2,19 +2,21 @@
 
 namespace Slendium\OcdTests\Unit\Schema\Types;
 
+use Attribute;
+
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\TestCase;
 
 use Slendium\Ocd\Schema\Type;
 use Slendium\Ocd\Schema\Types;
+use Slendium\OcdTests\Common\TestCase\TypeTestCase;
 
 /**
  * @internal
  * @author C. Fahner
  * @copyright Slendium 2026
  */
-final class _Int_Test extends TestCase {
+final class _Int_Test extends TypeTestCase {
 
 	public static function classCases(): iterable { // @phpstan-ignore missingType.iterableValue
 		yield [ Types\Int8::class ];
@@ -24,6 +26,12 @@ final class _Int_Test extends TestCase {
 		yield [ Types\UInt8::class ];
 		yield [ Types\UInt16::class ];
 		yield [ Types\UInt32::class ];
+	}
+
+	/** @param class-string<Types\BaseInt> $class */
+	#[Test, DataProvider('classCases')]
+	public function Int__shouldBeUsableAsParameterAttribute(string $class): void {
+		$this->assertClassHasAttributeFlag($class, Attribute::TARGET_PARAMETER);
 	}
 
 	/** @param class-string<Types\BaseInt> $class */

@@ -2,19 +2,26 @@
 
 namespace Slendium\OcdTests\Unit\Schema\Types;
 
+use Attribute;
+
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\TestCase;
 
 use Slendium\Ocd\Schema\Type;
 use Slendium\Ocd\Schema\Types\Bool_;
+use Slendium\OcdTests\Common\TestCase\TypeTestCase;
 
 /**
  * @internal
  * @author C. Fahner
  * @copyright Slendium 2026
  */
-final class Bool_Test extends TestCase {
+final class Bool_Test extends TypeTestCase {
+
+	#[Test]
+	public function Bool_shouldBeUsableAsParameterAttribute(): void {
+		$this->assertClassHasAttributeFlag(Bool_::class, Attribute::TARGET_PARAMETER);
+	}
 
 	#[Test]
 	public function __construct_shouldProduceExpectedType(): void {

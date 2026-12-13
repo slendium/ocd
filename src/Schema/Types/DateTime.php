@@ -66,7 +66,7 @@ final class DateTime implements Type {
 			\class_exists(self::MONGODB_DATETIME) && \is_a($value, self::MONGODB_DATETIME) // @phpstan-ignore-line
 				=> self::assumeDateTimeImmutable($value->toDateTimeImmutable()),
 			// @codeCoverageIgnoreEnd
-			default => Type\EncodeException::forUnexpectedType($value, 'DateTimeInterface|int|float')
+			default => Type\EncodeException::forUnexpectedType($value, [ 'DateTimeInterface', 'int', 'float' ])
 		};
 	}
 

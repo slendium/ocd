@@ -2,14 +2,16 @@
 
 namespace Slendium\OcdTests\Unit\Schema\Types;
 
+use Attribute;
+
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\TestCase;
 
 use Slendium\Ocd\Entity\SequentialValue;
 use Slendium\Ocd\Schema\Type;
 use Slendium\Ocd\Schema\Types;
+use Slendium\OcdTests\Common\TestCase\TypeTestCase;
 
 /**
  * @internal
@@ -17,7 +19,12 @@ use Slendium\Ocd\Schema\Types;
  * @copyright Slendium 2026
  */
 #[CoversClass(Types\SequentialValue::class)]
-final class SequentialValueTest extends TestCase {
+final class SequentialValueTest extends TypeTestCase {
+
+	#[Test]
+	public function SequentialValue_shouldBeUsableAsParameterAttribute(): void {
+		$this->assertClassHasAttributeFlag(Types\SequentialValue::class, Attribute::TARGET_PARAMETER);
+	}
 
 	#[Test]
 	public function __construct_shouldProduceExpectedType(): void {

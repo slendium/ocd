@@ -43,7 +43,7 @@ final class Bool_ implements Type, Type\Defaultable {
 		return match(true) {
 			\is_bool($value) => $value,
 			$value === null => self::ENCODE_DEFAULT,
-			default => new Type\EncodeException('Expected value to be ?bool, not '.\get_debug_type($value))
+			default => Type\EncodeException::forUnexpectedType($value, '?bool')
 		};
 	}
 

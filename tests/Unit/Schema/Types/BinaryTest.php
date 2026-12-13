@@ -3,6 +3,7 @@
 namespace Slendium\OcdTests\Unit\Schema\Types;
 
 use ArrayIterator;
+use Attribute;
 use IteratorAggregate;
 use Exception;
 use Stringable;
@@ -11,7 +12,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Runtime\PropertyHook;
-use PHPUnit\Framework\TestCase;
 
 use Slendium\Ocd\Common\Blob;
 use Slendium\Ocd\Common\ByteStream;
@@ -20,6 +20,7 @@ use Slendium\Ocd\Schema\Type;
 use Slendium\Ocd\Schema\Types\CheckedByteStream;
 use Slendium\Ocd\Schema\Types\Binary;
 use Slendium\OcdTests\Common\MockStringable;
+use Slendium\OcdTests\Common\TestCase\TypeTestCase;
 
 /**
  * @internal
@@ -29,7 +30,12 @@ use Slendium\OcdTests\Common\MockStringable;
 #[CoversClass(Binary::class)]
 #[CoversClass(Type\EncodeException::class)]
 #[CoversClass(CheckedByteStream::class)]
-final class BinaryTest extends TestCase {
+final class BinaryTest extends TypeTestCase {
+
+	#[Test]
+	public function Binary_shouldBeUsableAsParameter(): void {
+		$this->assertClassHasAttributeFlag(Binary::class, Attribute::TARGET_PARAMETER);
+	}
 
 	#[Test]
 	public function __construct_shouldNotThrow(): void {

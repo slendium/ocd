@@ -2,19 +2,20 @@
 
 namespace Slendium\OcdTests\Unit\Schema\Types;
 
+use Attribute;
 use BackedEnum;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\TestCase;
 
 use Slendium\Ocd\Schema\Type;
 use Slendium\Ocd\Schema\Types\Enumeration;
 use Slendium\OcdTests\Common\FakeEmptyBackedEnum;
 use Slendium\OcdTests\Common\FakeIntBackedEnum;
 use Slendium\OcdTests\Common\FakeStringBackedEnum;
+use Slendium\OcdTests\Common\TestCase\TypeTestCase;
 
 /**
  * @internal
@@ -23,7 +24,12 @@ use Slendium\OcdTests\Common\FakeStringBackedEnum;
  */
 #[CoversClass(Enumeration::class)]
 #[CoversMethod(Type\EncodeException::class, 'forUnexpectedType')]
-final class EnumerationTest extends TestCase {
+final class EnumerationTest extends TypeTestCase {
+
+	#[Test]
+	public function Enumeration_shouldBeUsableAsParameterAttribute(): void {
+		$this->assertClassHasAttributeFlag(Enumeration::class, Attribute::TARGET_PARAMETER);
+	}
 
 	public static function enumCases(): iterable { // @phpstan-ignore missingType.iterableValue
 		yield [ FakeIntBackedEnum::class ];

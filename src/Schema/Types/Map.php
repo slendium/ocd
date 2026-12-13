@@ -21,7 +21,7 @@ use Slendium\Ocd\Schema\Type;
 #[Attribute(Attribute::TARGET_PARAMETER)]
 final class Map implements Type, Type\Defaultable, Type\CustomUpdate {
 
-	private const string EXPECTED_TYPE = '(ArrayAccess&Countable&Traversable)|stdClass|array';
+	private const array EXPECTED_TYPES = [ '(ArrayAccess&Countable&Traversable)', 'stdClass', 'array' ];
 
 	#[Override]
 	public final readonly Type\StorageClass $storageClass = Type\StorageClass::Dictionary;
@@ -32,7 +32,7 @@ final class Map implements Type, Type\Defaultable, Type\CustomUpdate {
 		if ($value === null) {
 			return new stdClass;
 		} else if (!self::isDictionary($value)) {
-			return Type\EncodeException::forUnexpectedType($value, self::EXPECTED_TYPE);
+			return Type\EncodeException::forUnexpectedType($value, self::EXPECTED_TYPES);
 		}
 
 		$output = [ ];
@@ -66,7 +66,7 @@ final class Map implements Type, Type\Defaultable, Type\CustomUpdate {
 	public function generateUpdates(string $field, mixed $value): Type\EncodeException|iterable {
 		return self::isDictionary($value)
 			? $this->generateDictionaryUpdates($field, $value)
-			: Type\EncodeException::forUnexpectedType($value, self::EXPECTED_TYPE);
+			: Type\EncodeException::forUnexpectedType($value, self::EXPECTED_TYPES);
 	}
 
 	#[Override]

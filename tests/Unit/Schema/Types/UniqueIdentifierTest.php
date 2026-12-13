@@ -2,15 +2,17 @@
 
 namespace Slendium\OcdTests\Unit\Schema\Types;
 
+use Attribute;
+
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\TestCase;
 
 use Slendium\Ocd\Entity\UniqueIdentifier;
 use Slendium\Ocd\Schema\Type;
 use Slendium\Ocd\Schema\Types;
 use Slendium\OcdTests\Common\MockStringable;
+use Slendium\OcdTests\Common\TestCase\TypeTestCase;
 
 /**
  * @internal
@@ -18,7 +20,12 @@ use Slendium\OcdTests\Common\MockStringable;
  * @copyright Slendium 2026
  */
 #[CoversClass(Types\UniqueIdentifier::class)]
-final class UniqueIdentifierTest extends TestCase {
+final class UniqueIdentifierTest extends TypeTestCase {
+
+	#[Test]
+	public function UniqueIdentifier_shouldBeUsableAsParameterAttribute(): void {
+		$this->assertClassHasAttributeFlag(Types\UniqueIdentifier::class, Attribute::TARGET_PARAMETER);
+	}
 
 	#[Test]
 	public function __construct_shouldProduceExpectedType(): void {
